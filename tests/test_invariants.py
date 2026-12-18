@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 import os
 import random
 import sys
@@ -17,6 +18,8 @@ if ROOT not in sys.path:
 import stage2_hyperlogic as s2h
 import stage3_testB_latent_field as s3b
 import stage5b_directed_dijkstra as s5b
+import stage6_antibg_text_pathb as s6
+import stage7_cyclic_dynamic_editing as s7
 from stage2_factor_graph import CavityFactorGraphEnergy, collate_bipartite
 from stage5_greens_tropical import GreensTropicalCavity
 
@@ -119,11 +122,58 @@ def test_stage5b_dijkstra_anti_cheat_invariants():
             assert s5b.exact_undirected_dijkstra_mask(ep.n_nodes, dir_edges, s_idx, g_idx) != ep.on_path
 
 
+def test_stage5b_shift_gauge_and_exact_transpose():
+    """GreensTropicalGeneral must enforce w_fwd >= 1.0 (zero negative cycles), min valid weight == 1.0, and w_bwd == w_fwd.T."""
+    torch.manual_seed(3)
+    eps = [s5b.generate_dijk_episode(random.Random(88 + i), "val_id") for i in range(2)]
+    b = s5b.collate_dijk_bipartite(eps)
+    model = s5b.GreensTropicalGeneral(vocab_size=s5b.DIJK_VOCAB_SIZE, d_model=64, n_heads=4, d_ff=128, n_enc_layers=1, d_fac=32, k_pot=8).eval()
+    with torch.no_grad():
+        A, p_ent, log_A, log_w_src, e_src_flat, w_pair, w_fwd, nm, _, _ = model.compile_energy(b, torch.device("cpu"))
+        assert w_fwd.min().item() >= 1.0 - 1e-5, f"Negative-cycle risk: w_fwd min={w_fwd.min().item()}"
+        Kh = model.k_pot // 2
+        assert torch.allclose(w_pair[..., 0], w_fwd, atol=1e-5)
+        assert torch.allclose(w_pair[..., Kh], w_fwd.transpose(2, 3), atol=1e-5)
+        # Verify exact shift-gauge normalization: minimum valid pair edge in each episode equals 1.0
+        valid_pair = (log_w_src > math.log(0.25)) & (p_ent.squeeze(-1).unsqueeze(-1) > 0.25)
+        for bi in range(w_fwd.size(0)):
+            vp = w_fwd[bi][valid_pair[bi]]
+            assert vp.numel() > 0
+            assert abs(vp.min().item() - 1.0) < 1e-3, f"Shift-gauge min weight drifted: {vp.min().item()}"
+
+
+def test_tansar_coherence_mean_centring_reduction():
+    """TANSAR coherence metric must show sharp Lambda_K & mu2 drop when mean-centring an anisotropic cone."""
+    g = torch.Generator().manual_seed(42)
+    base = torch.ones(1, 64)
+    vecs = base + 0.1 * torch.randn(128, 64, generator=g)
+    raw = s6.compute_tansar_coherence(vecs)
+    cen = s6.compute_tansar_coherence(vecs - vecs.mean(dim=0, keepdim=True))
+    assert raw["Lambda_K"] > 100.0 and raw["mu2_rms"] > 0.85
+    assert cen["Lambda_K"] < raw["Lambda_K"] / 5.0
+    assert cen["mu2_rms"] < raw["mu2_rms"] / 4.0
+
+
+def test_clopper_pearson_upper_mathematical_bounds():
+    """Pure-Python Clopper-Pearson upper bound must match exact analytical k=0 formula and monotonicity invariants."""
+    n = 100
+    alpha = 0.05
+    expected_k0 = 1.0 - (alpha ** (1.0 / n))
+    u0 = s7.clopper_pearson_upper(0, n, alpha)
+    assert abs(u0 - expected_k0) < 1e-6, f"k=0 mismatch: got {u0}, expected {expected_k0}"
+    u1 = s7.clopper_pearson_upper(1, n, alpha)
+    u5 = s7.clopper_pearson_upper(5, n, alpha)
+    un = s7.clopper_pearson_upper(n, n, alpha)
+    assert 0.0 < u0 < u1 < u5 < un == 1.0
+    assert s7.clopper_pearson_upper(0, 50, alpha) > s7.clopper_pearson_upper(0, 200, alpha)
+    assert s7.clopper_pearson_upper(0, 0, alpha) == 1.0
+
+
 def test_committed_result_jsons_valid():
-    """All committed JSON logs in results/ must parse cleanly and Stage-5 breakthrough log must match claim."""
+    """All committed JSON logs in results/ must parse cleanly and Stage-5/5B/6/7 logs must match claims."""
     res_dir = os.path.join(ROOT, "results")
     files = [f for f in os.listdir(res_dir) if f.endswith(".json")]
-    assert len(files) >= 15
+    assert len(files) >= 17
     for fn in files:
         with open(os.path.join(res_dir, fn), "r", encoding="utf-8") as f:
             data = json.load(f)
@@ -146,3 +196,39 @@ def test_committed_result_jsons_valid():
         assert r["ood_extreme_unseen_hard_T64"]["path_exact"] == 1.0
         assert r["audit_ood"]["best_dS_abs_corr"] == 1.0
         assert r["audit_ood"]["best_dG_abs_corr"] == 1.0
+
+    with open(os.path.join(res_dir, "stage5b_directed_dijkstra.json"), "r", encoding="utf-8") as f:
+        s5b_res = json.load(f)
+    for sd in ("42", "101", "202"):
+        r = s5b_res["greens_tropical_multiseed"][sd]
+        assert r["evals"]["hard_min"]["T=64"]["val_id"]["path_exact"] >= 0.95
+        assert r["evals"]["hard_min"]["T=64"]["ood_depth"]["path_exact"] >= 0.97
+        assert r["evals"]["hard_min"]["T=64"]["ood_extreme_ent"]["path_exact"] >= 0.99
+        dm = r["physics_audit_ood_extreme_ent"]["discovered_metric"]
+        assert dm["NOISE"]["fwd_mean"] > 1500.0 and dm["NOISE"]["rev_mean"] > 1500.0
+
+    with open(os.path.join(res_dir, "stage6_antibg_text_pathb.json"), "r", encoding="utf-8") as f:
+        s6_res = json.load(f)
+    pa = s6_res["part_a_controlled_chen_thm1_6_7"]["methods"]
+    assert pa["cue_residualized_thm7"]["next_polarity_Bprime_acc"] - pa["lejepa_sigreg_thm1"]["next_polarity_Bprime_acc"] > 0.20
+    pb = s6_res["part_b_nonllm_modernbert_unseen_antonyms"]
+    assert pb["B2_mlm_tansar_centered"]["coherence_pair_keys"]["Lambda_K"] < pb["B1_mlm_raw"]["coherence_pair_keys"]["Lambda_K"] / 3.0
+    assert pb["B4a_nli_meanpool_768d_centered"]["evals"]["multi_sol_unseen"]["T=64"]["exact_acc"] > 0.50
+    assert pb["B4a_nli_meanpool_768d_centered"]["j_audit"]["ood_unseen_lex"]["anchor_sign_acc"] == 1.0
+
+    with open(os.path.join(res_dir, "stage7_cyclic_dynamic_editing.json"), "r", encoding="utf-8") as f:
+        s7_res = json.load(f)
+    pa7 = s7_res["part_a_cyclic_prose_editing"]
+    assert pa7["T0_pre_edit_exact"] == 1.0
+    assert pa7["T1_post_edit_exact"] == 1.0
+    assert pa7["T1_stale_node_contradiction_rate"] == 0.0
+    assert pa7["T2_stale_kept_conflict_unsat_detection"] == 1.0
+    assert pa7["T3_exact_rollback_restore"] == 1.0
+    assert pa7["T3_max_logit_drift"] == 0.0
+    for sp in ("ood_depth", "ood_extreme_unseen_ent"):
+        sp_r = s7_res["part_b_cyclic_sp_unseen_editing"]["splits"][sp]
+        assert sp_r["T0_base_exact"] == 1.0
+        assert sp_r["T1_edge_deletion_reroute_exact"] == 1.0
+        assert sp_r["T2_shortcut_insertion_exact"] == 1.0
+        assert sp_r["T3_exact_rollback_restore"] == 1.0
+        assert sp_r["T3_max_logit_drift"] == 0.0

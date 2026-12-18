@@ -1,6 +1,6 @@
 # Path B Lab: Non-Autoregressive & Energy-Based Reasoning Architectures
 
-Controlled experimental laboratory testing 7 radical non-autoregressive / energy-based / local-learning neural architectures on a single NVIDIA RTX 5060 (8 GB VRAM), from fast Stage-1 elimination to Stage-4 natural-language and hidden-field stress tests.
+Controlled experimental laboratory testing 7 radical non-autoregressive / energy-based / local-learning neural architectures on a single NVIDIA RTX 5060 (8 GB VRAM), from fast Stage-1 elimination through Stage-7 cyclic dynamic knowledge editing and anti-background text encoders.
 
 Full experiment ledger and every metric: [hypotheses.md](hypotheses.md) and [`results/`](results/).
 
@@ -37,7 +37,34 @@ Full experiment ledger and every metric: [hypotheses.md](hypotheses.md) and [`re
       - `hard_min` (zero-temperature Tropical limit): **`100.0 / 100.0 / 100.0%`** on `val_id` (`3,000/3,000`), **`100.0 / 100.0 / 100.0%`** on `ood_depth` (`L=8.58`, `3,000/3,000`), and **`100.0 / 100.0 / 100.0%`** (`900/900`, `T=16: 32.3% -> T=32..64: 100.0%`) on **Extreme OOD (`L=17.22`, `N=39.2`, 4.5x deeper, 100% UNSEEN entity IDs `24..63`)**, with **`|r(phi, d_S)| = 1.0000`** and **`|r(phi, d_G)| = 1.0000`** on all 3 seeds!
       - `soft_beta16`: `val_id` `100.0 / 100.0 / 100.0%`, `ood_depth` `100.0 / 56.6 / 61.5%`, `ood_extreme_ent` `100.0 / 0.0 / 0.0%` (showing finite-temperature Boltzmann entropy drift vs exact `hard_min`).
 - **Adversarial Stress-Test (`Stage-5B`: Leak-Free Directed Weighted Cyclic Dijkstra `W1=1, W2=2, W4=4` + reverse traps + `S-[NOISE]->G`, `stage5b_directed_dijkstra.json`):**
-  - Open optimization instability: committed re-run stalled at `val_id 14.2% / 13.2%`, `ood_depth 0.0%` (`F1 56.3% / 55.2%`), `|r(d_fwd)| = 0.401` (`Ctrl-0`: `val_id 61.8%`, `ood_depth 0.9%`, `ood_extreme_ent 0.0%`), exposing strong sensitivity to initialization when `S-[NOISE]->G` shorts graph diameter to 1 at step 0.
+  - `Ctrl-0` (`StdTF 4L`): `val_id 61.8%`, `ood_depth 0.9%`, `ood_extreme_ent 0.0%` (local 0-hop probe OOD `1.3%`, unweighted BFS `0.0%`, undirected Dijkstra `0.0%`).
+  - **`GreensTropicalGeneral` (`751K`, 3 deterministic seeds `42 / 101 / 202`, 2,000 steps each, ZERO LLM, ZERO weight/dir/dist labels):**
+    - Solved the initialization saddle via learned-arity unary/binary factor separation, exact shift-gauge metric `w_fwd = exp(u - u_min) >= 1.0` (eliminates Boltzmann negative cycles), cosine-threshold entity binding, null-free amplitude-weighted entropy, and Phase-1 `softplus` -> step-400 continuous handoff to exact-zero `ReLU` + high-threshold Occam sweep.
+    - `hard_min` (`T=32..64`): `val_id` **`95.5 / 100.0 / 100.0%`** (mean `98.50%`), `ood_depth` **`97.6 / 100.0 / 100.0%`** (mean **`99.20%`**, `110x` `Ctrl-0`), **`ood_extreme_ent` (100% unseen IDs `24..63`) `99.25 / 100.0 / 100.0%`** (mean **`99.75%`**, `1,197/1,200`), blocking `NOISE` (`1808..2000`) and reverse traps (`1982..2000`) on all 3 seeds (`|r_ext| = 0.944..0.977`).
+    - *Epistemic caveat:* discovered active ratios are super-linear (`1 : 5.1..7.5 : 10.4..17.6` vs `1 : 2 : 4`) because an exact-Dijkstra audit confirms `(1, 7.03, 16.18)` gives wider BCE margin on `99.10%` of `train_id` and `100.0%` on all 3 eval splits (task-target identifiability, Chen Thm 6).
+
+### Stage 6: Anti-Background Path-B Text Encoders (Chen 2026 Thms 1, 6, 7 & TANSAR 2026, ZERO Generative LLM!)
+- **Controlled Slow-Topic ($\alpha=0.96$) vs Fast-Polarity ($\beta=0.80$, Bayes opt `90.0%`) from scratch (`stage6_antibg_text_pathb.json`, 2L RoPE, 0 LLM):**
+  - `LeJEPA-SIGReg` (Chen Thm 1): captures slow topic (`94.60%`), fails fast polarity (`66.87%`, next-$B'$ `62.70%`).
+  - `Cue-Residualized` (Chen Thm 7, **0 polarity labels**): **`100.00%`** polarity, **`89.63%`** next-$B'$ (matches `90.0%` Bayes opt).
+  - `Fixed-Target` (Chen Thm 6): suppresses topic (`10.37%`), **`100.00%`** polarity, **`89.63%`** next-$B'$.
+- **Real Unseen English Antonyms (`ally/rival/enemies/partners/supports/opposes`) on 149M NON-LLM `ModernBERT-base` (`20.7x` smaller than `Qwen2.5-3B`, ZERO generative LLM):**
+  - `B1` (`Frozen MLM Raw`): `Lambda_K = 976.01`, `mu2 = 0.9533`, `antonym_cos = +0.9979`, `val_id 26.33%`, `multi_sol_unseen 0.50%`.
+  - `B2` (`Frozen MLM + TANSAR Mean-Centring`): `Lambda_K` drops **`3.84x`** (`976.01 -> 253.93`), `mu2` drops **`2.93x`** (`0.9533 -> 0.3258`), `val_id` jumps `26.33% -> 46.50%` (`edge_sign 78.03% -> 93.96%`), **but unseen antonyms remain at chance (`edge 53.01%`, `multi_sol_unseen 0.25%`)**, proving centring cannot recover polarity collapsed by MLM.
+  - **`B4a` (`Mean-Pooled Generic-NLI ModernBERT-base` on public SNLI+MNLI `all-nli`, `dev=82.6%`, ZERO ProseRel overlap + TANSAR Mean-Centring + `1,570`-param 0-BPTT Energy):** `val_id` **`96.50%`** (`edge/anc 100.0%`), `ood_depth_seen` **`89.00%`** (`T=32: 84.83% -> T=64: 89.00%`), `ood_unseen_lex` unseen `edge_sign` **`88.17%`** & unseen `anc_sign` **`100.00%`** (`+22.8 pp` over 20x larger `Qwen2.5-3B`!), `multi_sol_unseen` **`54.25%`** exact (**`108.5x`** vs MLM `0.50%`), ZERO LLM!
+  - `B4b` (`3D NLI-logit Thm-6 bottleneck`, `40` params): `antonym_cos = -0.0507` (`partners/enemies = -0.804`, `supports/opposes = -0.750`; remaining failure mode is unseen double negation `"false that ... rival/ally"` at `+0.983`), `ood_unseen_lex 22.67%`, `multi_sol_unseen 41.50%`.
+
+### Stage 7: Zero-Gradient Cyclic Dynamic Knowledge Editing + Clopper-Pearson Calibration (`stage7_cyclic_dynamic_editing.json`, ZERO LLM, ZERO Parser!)
+- Directly overcomes the DAG-only & external-parser limitation of TANSAR (`arXiv:2611.12374v1`) across **700 strictly cyclic worlds** with **0 gradient steps**:
+  - **Part A (`CavityFactorGraphEnergy`, `1.65M`, 300 cyclic English prose worlds `N=8..12`, `M=24`):**
+    - `T0` pre-edit base exact: **`100.0%`** (`300/300`)
+    - `T1` counterfactual anchor flip propagating around full cycle: **`100.0%`** (`stale_node_rate = 0.00%`)
+    - `T2` stale-kept conflicting fact injection -> UNSAT detection: **`100.0%`** (`300/300`)
+    - `T3` exact rollback (`Del`): **`100.0%`**, `max_logit_drift = 0.00e+00` (bit-exact!), median GPU latency **`68.28 ms`**.
+  - **Part B (`GreensTropicalCavity`, `751K`, 400 cyclic shortest-path suites, ZERO LLM):**
+    - `ood_depth` (`n=200`, `L: 8.56 -> del: 11.94 / cut: 5.59`): `T0 = 100.0%`, `T1_reroute = 100.0%`, `T2_shortcut = 100.0%`, `T3_rollback = 100.0%` (`drift = 0.0`, `stale = 0.0%`), **`11.44 ms`**.
+    - `ood_extreme_unseen_ent` (`n=200`, **100% unseen IDs `24..63`**, `L: 17.16 -> del: 20.20 / cut: 11.61`): `T0 = 100.0%`, `T1_reroute = 100.0%`, `T2_shortcut = 100.0%`, `T3_rollback = 100.0%` (`drift = 0.0`, `stale = 0.0%`), **`15.21 ms`**.
+  - **Clopper-Pearson Selective-Risk Gate (TANSAR Eq. 11, `N_cal=500`, `delta=0.05`, fixed `M=21` grid):** On `CavityFactorGraphEnergy` (`val_id base_err = 10.1%`, `ood_depth_seen = 16.9%`, `ood_unseen_syntax = 49.5%`), exact finite-sample Clopper-Pearson honestly **abstains (`tau=None, cov=0.000`)** at both `alpha=0.05` and `alpha=0.10`, exposing linear `sat_head` overconfidence on frustrated-cycle / `UNK` errors rather than issuing an invalid safety bound.
 
 ## Testing & Reproducing Experiments
 
@@ -67,8 +94,14 @@ python stage4_bolt1_lyapunov_latent.py
 python stage4_bolt2_qwen_cavity.py
 python stage4_bolt2b_qwen3b_fixed.py
 
-# Stage 5: Pure Path-B GreensTropicalCavity (100% OOD + 3-seed extreme unseen entities + directed Dijkstra stress test)
+# Stage 5: Pure Path-B GreensTropicalCavity (100% OOD + 3-seed extreme unseen entities + 3-seed directed Dijkstra)
 python stage5_greens_tropical.py
 python stage5_verify_multiseed_extreme.py
 python stage5b_directed_dijkstra.py
+
+# Stage 6: Anti-background Path-B text encoders (Chen 2026 Thms 1/6/7 + TANSAR on 149M non-LLM ModernBERT)
+python stage6_antibg_text_pathb.py
+
+# Stage 7: Zero-gradient cyclic dynamic knowledge editing + Clopper-Pearson gate (0 LLM, 0 parser)
+python stage7_cyclic_dynamic_editing.py
 ```

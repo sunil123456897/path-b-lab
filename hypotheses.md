@@ -176,7 +176,8 @@
 - **What GENUINELY WORKED (`🟢`):** **Neuro-Physical Factor-Graph Energy Architecture**:
   1. **From scratch (`CavityFactorGraphEnergy`, `1.63M`, 0-BPTT, ZERO `Conv1d`, ZERO parser):** Clause-isolated RoPE + tied cosine entity binding + **Hollow-Cavity Cross-Attention** solves OOD depth-10.5 $K=3$ asymmetric 3-body Horn logic (**`76.7%` vs `6.3%`** Transformer, `12.2x`) and messy prose OOD depth (**`66.9%` vs `0.0%`** ModernBERT).
   2. **Zero-shot natural language (`Frozen Semantic LLM + 4K-param 0-BPTT Energy`):** Decoupling language understanding (100% frozen `Qwen2.5-3B-Instruct`, zero catastrophic forgetting) from global constraint solving (4,130-param 0-BPTT Hamiltonian compilation + annealed Ising relaxation) achieves **`98.4%` ID**, **`94.8%` OOD-depth**, **`90.0%` zero-shot unseen-antonym multi-solution** (`97.7%` unseen edge sign), and **`+9.1 pp`** test-time compute scaling in **10 seconds of training** on a single RTX 5060.
-  3. **Pure Path-B Autonomous Hidden Fields (`🟢` — SOLVED in Stage 5!):** `GreensTropicalCavity` (`743K`, ZERO LLM, ZERO distance labels, ZERO hardcoded tokens) completely broke Bolt #1's OOD wall: **`100.00%` (`1,500/1,500`)** OOD exact on `Cyclic-ShortestPath-Seq` (`L=8.58`, `T=12..64`, zero oscillation) and **`100.00%` (`900/900` across 3/3 independent seeds)** on **4.5x deeper 39-node cyclic graphs with 100% unseen entity IDs `24..63`**, autonomously discovering exact Bellman-Ford fields `|r(phi, d_S)| = 1.0000` and `|r(phi, d_G)| = 1.0000`.
+  3. **Pure Path-B Autonomous Hidden Fields (`🟢` - SOLVED in Stage 5 & 5B!):** `GreensTropicalCavity` (`743K`, ZERO LLM, ZERO distance labels, ZERO hardcoded tokens) completely broke Bolt #1's OOD wall: **`100.00%` (`900/900`, 3/3 seeds)** on 4.5x deeper 39-node cyclic graphs with 100% unseen entity IDs `24..63`, and its generalized directed weighted sibling `GreensTropicalGeneral` (`751K`, Stage 5B) solved leak-free directed weighted cyclic Dijkstra + reverse traps + `S-[NOISE]->G` across **3/3 seeds** (`99.20%` `ood_depth`, `99.75%` `ood_extreme_ent`, `110x` Transformer).
+  4. **Anti-Background Non-LLM Text & Zero-Gradient Cyclic Editing (`🟢` - Stages 6 & 7):** Verified Chen (2026) Thms 1/6/7 and TANSAR (2026) Thms 1/3 without any generative LLM (`108.5x` unseen-antonym lift on 149M `ModernBERT-base` via generic `SNLI+MNLI` NLI + TANSAR centring; `100.0%` unseen anchor sign), and demonstrated **`100.0%`** zero-gradient cyclic counterfactual editing, conflict detection, and bit-exact rollback (`0.00e+00` drift, `11-68 ms`) across 700 cyclic worlds.
 
 
 ---
@@ -207,10 +208,85 @@ Directly solved Stage-4 Bolt #1's open wall (`0.0%` OOD exact on cyclic shortest
 
 ### 5B. Adversarial Stress-Test: Leak-Free Directed Weighted Cyclic Dijkstra (`W1=1, W2=2, W4=4` + Reverse Traps + `S-[NOISE]->G`)
 - **Files:** [stage5b_directed_dijkstra.py](stage5b_directed_dijkstra.py), [stage5b_directed_dijkstra.json](results/stage5b_directed_dijkstra.json).
-- **Anti-Cheat Audit:** Directed unweighted BFS exact = `0.00%`, Undirected weighted Dijkstra exact = `0.00%`, 0-hop local edge probe OOD exact = `1.3%`.
-- **Committed Run Results (`results/stage5b_directed_dijkstra.json` — exact verbatim match!):**
-  - `Ctrl-0` (`StdTF 4L`, 90s): `val_id = 61.8%`, `ood_depth = 0.9%` (`F1 = 64.1%`), `ood_extreme_ent = 0.0%` (`F1 = 0.25%`).
-  - `GreensTropicalGeneral` (`751K`, 90s, `1,287` steps): `val_id` `soft=14.2% / hard=13.2%` (`F1 = 78.1% / 77.1%`), `ood_depth = 0.0%` (`F1 = 56.3% / 55.2%`), `ood_extreme_ent = 0.0%` (`F1 = 44.4% / 40.6%`), `|r(d_fwd)| = 0.4007 / 0.3474`, `|r(d_bwd)| = 0.3065 / 0.3168`. Learned metric blocked reverse edges on `W1/W4/NOISE` (`626.4 / 672.4 / 660.0` vs `0.25`), but failed to close `NOISE` in the active direction (`rev_mean = 0.25`) or separate `W1/W2/W4` (`ratio = 1.0`).
-  - **Honest Verdict (`🔴/🟡 НЕУСТОЙЧИВАЯ ОПТИМИЗАЦИЯ`):** Under the current single-phase wall-clock training, Stage-5B is severely sensitive to init/schedule jitter when `S -[NOISE]-> G` and `G -> S` collapse graph diameter to `1` at step 0 (an earlier unarchived 90s run of the same `v2` code hit `7.2%` OOD exact / `|r|=0.967` / blocked `NOISE`, whereas this clean re-run stalled at `0.0%` OOD / `|r|=0.401`). Fixing this initialization saddle (e.g., deterministic step-based two-phase metric warmup) remains a clean, well-defined open problem.
+- **Anti-Cheat Audit:** Directed unweighted BFS exact = `0.00%`, Undirected weighted Dijkstra exact = `0.00%`, 0-hop local edge probe exact = `18.8%` ID / `1.3%` OOD.
+- **Root-Cause Architectural Fix (`GreensTropicalGeneral`, `750,643` params, ZERO LLM, ZERO hardcoded token IDs, ZERO weight/direction/distance labels):**
+  1. **Learned-Arity Factor Separation:** Splits unary boundary clauses (`0.5 < sum(p_ent) < 1.5`) from binary metric clauses (`>= 1.5`) strictly via learned cosine binding `A` (prevents `S-[NOISE]->G` from hijacking `src_net`).
+  2. **Exact Shift-Gauge Metric (`w_fwd = exp(smooth_cap(u - u_min)) in [1.0, 2000.0]`):** Enforces `w >= 1.0 > ln(deg)/beta` by construction, mathematically eliminating Boltzmann negative-cycle collapse and step-1 bias avalanche.
+  3. **Cosine-Threshold Binding + Null-Free Amplitude-Weighted Entropy:** Prevents `bind_null > bind_scale` (`log_A` smuggling) and `NULL`-slot entropy evasion.
+  4. **Two-Phase Exact Pruning:** Phase-1 `softplus(4*raw_alpha)/4` (steps `1..400`, prevents dead-ReLU) with continuous handoff at step `400` to exact-zero `F.relu(raw_alpha)` (`weight_decay=0.0`), Phase-3 soft adjoint balance, and high-threshold Occam sweep (`steps 600..1400`).
+- **3-Seed Deterministic Verification (`42 / 101 / 202`, 2,000 steps / ~144s per seed, `results/stage5b_directed_dijkstra.json`):**
+
+| Model / Seed | `val_id` (`hard_min T=32..64`) | `ood_depth` (`hard_min T=32..64`) | `ood_extreme_ent` (100% unseen IDs `24..63`) | Discovered Metric (`active`: `W1 / W2 / W4`, `NOISE`, `blocked_dir`) | `|r_ext|` (`dFwd / dBwd`) |
+|---|---:|---:|---:|---|---|
+| `Ctrl-0` (`StdTF 4L`, 1.39M, 90s) | `61.80%` | `0.90%` (`F1 64.1%`) | `0.00%` (`F1 0.25%`) | n/a | n/a |
+| `GreensTropicalGeneral` Seed `42` | `95.50%` (`F1 99.42%`) | `97.60%` (`F1 99.80%`) | `99.25%` (`397/400`) | `fwd`: `1.00 / 7.51 / 17.60`, `NOISE 1999.6`, `rev 1982..2000` | `0.9534 / 0.9440` |
+| `GreensTropicalGeneral` Seed `101` | **`100.00%`** | **`100.00%`** | **`100.00%`** (`400/400`) | `rev`: `1.00 / 5.12 / 10.42`, `NOISE 1965..1970`, `fwd 1986..1999` | `0.9772 / 0.9733` |
+| `GreensTropicalGeneral` Seed `202` | **`100.00%`** | **`100.00%`** | **`100.00%`** (`400/400`) | `rev`: `1.00 / 6.77 / 12.96`, `NOISE 1808..1892`, `fwd 1989..1999` | `0.9728 / 0.9678` |
+| **3-Seed Mean (`hard_min T=32..64`)** | **`98.50%`** (`2955/3000`) | **`99.20%`** (`2976/3000`, **`110x` Ctrl-0**) | **`99.75%`** (`1197/1200`) | All 3 seeds block `NOISE` + reverse traps & strictly order `W1 < W2 < W4` | `0.968 / 0.962` |
+
+- **Verdict on 5B (`🟢 3/3 SEEDS SOLVED` + Honest Epistemic Caveat):** All 3 independent seeds break the initialization saddle cleanly (`99.20%` `ood_depth`, `99.75%` `ood_extreme_ent` with 100% unseen entity IDs; note `soft_beta20` on Seed 101 still shows finite-temperature drift `20.0% / 0.0%`, confirming `hard_min` necessity). **Caveat:** discovered active ratios are super-linear (`1 : 5.1..7.5 : 10.4..17.6` vs exact `1 : 2 : 4`); an independent exact-Dijkstra audit verified that `(1, 7.03, 16.18)` solves `99.10%` of `train_id` and `100.0%` of `val_id`/`ood_depth`/`ood_extreme_ent` with wider BCE margin on `train_id` - exact recovery of `1:2:4` requires training graphs where `3*W1 > W2` and `2*W2 < W1+W4` frequently alter optimal paths (Chen 2026 Thm 6 identifiability).
+
+---
+
+## Stage 6: Anti-Background Path-B Text Encoders (Chen 2026 Thms 1, 6, 7 & TANSAR 2026, ZERO Generative LLM!)
+
+- **Files:** [stage6_antibg_text_pathb.py](stage6_antibg_text_pathb.py), [stage6_antibg_text_pathb.json](results/stage6_antibg_text_pathb.json).
+- **Motivation:** Diagnose and fix Stage-3 Test A's failure (`0.0%` unseen antonyms on 149M non-LLM `ModernBERT-base`) WITHOUT using any generative LLM, testing Chen (arXiv:2612.26987v1) Theorems 1, 6, 7 and TANSAR (arXiv:2611.12374v1) Theorems 1 & 3 directly.
+
+### Part A: Controlled Slow-Topic ($\alpha=0.96$) vs Fast-Polarity ($\beta=0.80$, Bayes Opt Next-$B'$ = `90.0%`), 2L RoPE from Scratch (0 LLM)
+
+| Method | `topic_A` (slow bg) | `polarity_B` (fast logic) | `next_B'` (Bayes opt `90.0%`) | Train Time | Theoretical Match |
+|---|---:|---:|---:|---:|---|
+| `LeJEPA-SIGReg` (Chen Eq. 3) | `94.60%` | `66.87%` | `62.70%` | `12.1s` | Confirms Chen Thm 1 (global optimum locks onto slow background) |
+| **`Cue-Residualized` (Chen Sec. 6.2, 0 polarity labels)** | `89.73%` | **`100.00%`** | **`89.63%`** | `9.3s` | Confirms Chen Thm 7 (closed-form ridge subtraction of slow BoW cue hits Bayes opt!) |
+| **`Fixed-Target` (Chen Sec. 6.1)** | `10.37%` | **`100.00%`** | **`89.63%`** | `6.0s` | Confirms Chen Thm 6 (target-defined geometry suppresses slow background) |
+
+### Part B: Real Unseen English Antonyms (`ally/rival/enemies/partners/supports/opposes`) on 149M NON-LLM `ModernBERT-base` (`20.7x` smaller than `Qwen2.5-3B`)
+
+- **Strict Anti-Leakage Protocol:** Exact untouched `TextProseDataset` splits (`seeds 11001..15001`); generic NLI adaptation uses ONLY public `SNLI+MNLI` (`sentence-transformers/all-nli`, zero `ProseRel` overlap); NLI query hypotheses use ONLY seen `train_id` wording; linear 0-BPTT energy head (`1,570` params, `7s`) trained strictly from episode-level `node_labels`.
+
+| Model (149M Non-LLM `ModernBERT-base`) | Coherence (`Lambda_K` / `mu2`) | `antonym_cos` | `val_id` (`edge / anc / ex`) | `ood_depth_seen` (`T=64 ex`) | `ood_unseen_lex` (`edge / anc / ex`) | `multi_sol_unseen` (`edge / ex / cons`) |
+|---|---:|---:|---|---|---|---|
+| `B1` (`Frozen MLM Raw`, `1,570` p) | `976.01 / 0.9533` | `+0.9979` | `78.0 / 53.8 / 26.33%` | `34.33%` | `52.0 / 50.2 / 15.33%` | `50.9 / 0.50% / 50.6%` |
+| `B2` (`Frozen MLM + TANSAR Mean-Centring`) | **`253.93 / 0.3258`** (`3.84x` drop!) | `+0.9537` | `94.0 / 83.5 / 46.50%` | `27.00%` | `53.0 / 50.5 / 23.67%` | `52.7 / 0.25% / 52.4%` |
+| `B3` (`CLS-Pooled NLI`, 800 steps, `dev 67.9%`) | `253.13 / 0.3206` | `+0.9076` | `95.4 / 92.7 / 58.83%` | `27.83%` | `52.6 / 53.7 / 27.00%` | `52.7 / 1.25% / 53.0%` |
+| **`B4a` (`Mean-Pooled Generic-NLI`, 1200 steps, `dev 82.6%`, `768D` + TANSAR Centring)** | `264.11 / 0.3275` | n/a (768D) | **`100.0 / 100.0 / 96.50%`** | **`89.00%`** (`T=32: 84.8%`) | **`88.2 / 100.0 / 18.83%`** | **`88.1 / 54.25% / 90.5%`** (**`108.5x`** vs MLM!) |
+| `B4b` (`3D NLI-Logit Thm-6 Bottleneck`, `40` p) | `801.42 / 0.8057` | **`-0.0507`** (`-0.804 / -0.750`) | `92.7 / 70.2 / 44.67%` | `27.17%` | `86.4 / 71.2 / 22.67%` | `86.1 / 41.50% / 86.6%` |
+
+- **Verdict on Stage 6 (`🟢 ПОДТВЕРЖДЕНО`):**
+  1. **TANSAR Theorems 1 & 3 verified directly:** Mean-centring alone cuts `ModernBERT` key coherence `Lambda_K` by `3.84x` (`976.0 -> 253.9`) and boosts `val_id` `edge_sign` `78.0% -> 94.0%`, **but** cannot undo MLM antonym collapse (`antonym_cos = +0.954`, unseen `edge_sign = 53.0%`).
+  2. **Chen Theorems 6 & 7 verified without any generative LLM:** Replacing MLM geometry with a generic non-LLM NLI encoder (`149M` `ModernBERT-base`, `20.7x` smaller than `Qwen2.5-3B`, trained on public `SNLI+MNLI` with zero task overlap) + TANSAR mean-centring + `1,570`-param 0-BPTT energy boosts `multi_sol_unseen` **`108.5x`** (`0.50% -> 54.25%`), hits **`100.0%`** unseen anchor sign (`+22.8 pp` over 20x larger `Qwen2.5-3B`!), and reaches **`96.5%`** ID / **`89.0%`** OOD depth.
+  3. **Honest residual gap (`B4b` diagnostic):** `partners/enemies` (`-0.804`) and `supports/opposes` (`-0.750`) flip cleanly to negative cosine, whereas unseen compositional double negation (`"it is false that A and B are rivals/allies"`) stays at `+0.983` under 1,200-step `SNLI+MNLI` NLI, explaining the `88.2%` vs `97.5%` unseen edge gap relative to 3B `Qwen2.5-Instruct`.
+
+---
+
+## Stage 7: Zero-Gradient Cyclic Dynamic Knowledge Editing + Clopper-Pearson Calibration (ZERO LLM, ZERO Parser!)
+
+- **Files:** [stage7_cyclic_dynamic_editing.py](stage7_cyclic_dynamic_editing.py), [stage7_cyclic_dynamic_editing.json](results/stage7_cyclic_dynamic_editing.json).
+- **Motivation:** Directly test the core structural boundary of TANSAR (`arXiv:2611.12374v1`, Sec. 3.4 & 6), which gives gradient-free (`GF`), deletion-capable (`Del`), constraint-checked editing **only on acyclic DAGs** via an external string-matching parser + symbolic Horn solver. Pure Path-B energy engines are clause-additive by construction and relax natively on **arbitrary cyclic graphs** with zero retraining and zero parser.
+
+### Part A: Strictly Cyclic English Prose Editing (`CavityFactorGraphEnergy`, `1.65M`, 0-BPTT, `M=24`, `300` Cyclic Worlds `N=8..12`)
+
+| Transaction (0 Gradient Steps) | Exact / Detection Rate | Stale Contradiction / Drift | Median GPU Latency (batch=1, `T=32`) |
+|---|---:|---:|---:|
+| `T0`: Pre-edit base cyclic world (`N=8..12`) | **`100.00%`** (`300/300`) | n/a | - |
+| `T1`: Counterfactual anchor flip (propagates around full cycle) | **`100.00%`** (`300/300`, `node_acc 100.0%`) | **`0.00%`** stale nodes / **`0.00%`** stale eps | **`68.28 ms`** |
+| `T2`: Stale-kept conflict injection (add contradicting fact w/o delete) | **`100.00%`** UNSAT detected (`300/300`) | L2-regularized `sat_head` (`wd=0.15`, `max_clash` wt `-1.401`) | - |
+| `T3`: Exact rollback / unlearning (`Del` edited clause) | **`100.00%`** restored (`300/300`) | **`0.00e+00`** max logit drift (bit-exact!) | - |
+
+### Part B: Strictly Cyclic Graph Topology Editing on Unseen Entities (`GreensTropicalCavity`, `751K`, ZERO LLM)
+
+| Split (`n=200` Cyclic Suites Each) | Path Lengths (`T0 -> T1 del / T2 cut`) | `T0` Base | `T1` Edge-Del Reroute | `T2` Chord Shortcut | `T3` Exact Rollback | Median GPU Latency |
+|---|---|---:|---:|---:|---:|---:|
+| `ood_depth` (seen IDs `0..23`) | `8.56 -> 11.94 / 5.59` | **`100.00%`** | **`100.00%`** (`stale 0.0%`) | **`100.00%`** (`stale 0.0%`) | **`100.00%`** (`drift 0.0`) | **`11.44 ms`** |
+| **`ood_extreme_unseen_ent` (100% UNSEEN IDs `24..63`)** | **`17.16 -> 20.20 / 11.61`** | **`100.00%`** | **`100.00%`** (`stale 0.0%`) | **`100.00%`** (`stale 0.0%`) | **`100.00%`** (`drift 0.0`) | **`15.21 ms`** |
+
+### Clopper-Pearson Selective-Risk Audit (TANSAR Eq. 11, Pure-Python Exact Beta Bound, `N_cal=500`, `delta=0.05`, Fixed `M=21` Grid)
+- **Evaluated splits on `CavityFactorGraphEnergy` (`M=24`):**
+  - `val_id_test` (`N=1,000`, exchangeable ID): `base_error = 0.1010` (`89.9%` full-episode exact).
+  - `ood_depth_seen_test` (`N=1,000`, `N=11..15` deep cycles, seen syntax): `base_error = 0.1690` (`83.1%` exact).
+  - `ood_unseen_syntax_test` (`N=1,000`, unseen English templates): `base_error = 0.4950`.
+- **Honest Diagnostic Finding:** Both `alpha_risk = 0.05` and `alpha_risk = 0.10` returned `tau_hat = None, cal_coverage = 0.000` (`U(tau) = 1.000`). Why? Because the tiny linear `sat_head` assigns overconfident softmax probabilities (`>0.99`) even to its `~10%` trapped-cycle / `UNK` errors, so no probability threshold separates errors below the Bonferroni-adjusted Clopper-Pearson upper bound (`alpha_eff = 0.05/21`). Rather than issuing an invalid safety bound, exact Clopper-Pearson honestly abstains - showing that meaningful selective-risk certification on cyclic Ising factor graphs requires either an exact physical zero-frustration verifier (`sum_frust == 0` one-sided SAT certificate) or lower base error (`<2%`, as in `Bolt #2b` / `Stage 6 B4a`).
+- **Verdict on Stage 7 (`🟢 ЦИКЛИЧЕСКОЕ РЕДАКТИРОВАНИЕ ПОДТВЕРЖДЕНО`):** `100.00%` exact zero-gradient cyclic counterfactual propagation, `100.00%` stale-conflict detection, `0.00%` stale answers, and `0.00e+00` bit-exact rollback drift across all `700` cyclic test worlds (`11.4-68.3 ms` per transaction on RTX 5060, ZERO LLM, ZERO parser).
 
 

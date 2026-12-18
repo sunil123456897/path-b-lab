@@ -1,0 +1,573 @@
+{
+  "part_a_controlled_chen_thm1_6_7": {
+    "alpha_topic": 0.96,
+    "beta_polarity": 0.8,
+    "bayes_opt_next_polarity": 0.9,
+    "methods": {
+      "lejepa_sigreg_thm1": {
+        "topic_A_acc": 0.946,
+        "polarity_B_acc": 0.6687,
+        "next_polarity_Bprime_acc": 0.627,
+        "train_time_s": 12.1
+      },
+      "cue_residualized_thm7": {
+        "topic_A_acc": 0.8973,
+        "polarity_B_acc": 1.0,
+        "next_polarity_Bprime_acc": 0.8963,
+        "train_time_s": 9.3
+      },
+      "fixed_target_thm6": {
+        "topic_A_acc": 0.1037,
+        "polarity_B_acc": 1.0,
+        "next_polarity_Bprime_acc": 0.8963,
+        "train_time_s": 6.0
+      }
+    }
+  },
+  "part_b_nonllm_modernbert_unseen_antonyms": {
+    "backbone": "answerdotai/ModernBERT-base",
+    "backbone_params": 149014272,
+    "B1_mlm_raw": {
+      "trainable_head_params": 1570,
+      "head_train_time_s": 7.2,
+      "coherence_pair_keys": {
+        "n_keys": 1024,
+        "mu_max": 0.9994,
+        "mu2_rms": 0.9533,
+        "mean_abs_cos": 0.9528,
+        "Lambda_K": 976.01
+      },
+      "j_audit": {
+        "val_id": {
+          "edge_sign_acc": 0.7803,
+          "anchor_sign_acc": 0.5383,
+          "distractor_leak": 0.1148
+        },
+        "ood_depth_seen": {
+          "edge_sign_acc": 0.7906,
+          "anchor_sign_acc": 0.5367,
+          "distractor_leak": 0.1283
+        },
+        "ood_unseen_lex": {
+          "edge_sign_acc": 0.5204,
+          "anchor_sign_acc": 0.5017,
+          "distractor_leak": 0.0357
+        },
+        "multi_sol_unseen": {
+          "edge_sign_acc": 0.5094,
+          "anchor_sign_acc": 0.0,
+          "distractor_leak": 0.0448
+        }
+      },
+      "evals": {
+        "val_id": {
+          "T=32": {
+            "sat_acc": 0.5117,
+            "det_acc": 0.5172,
+            "unk_acc": 0.0,
+            "exact_acc": 0.28,
+            "edge_cons": null
+          },
+          "T=64": {
+            "sat_acc": 0.5217,
+            "det_acc": 0.5144,
+            "unk_acc": 0.0,
+            "exact_acc": 0.2633,
+            "edge_cons": null
+          }
+        },
+        "ood_depth_seen": {
+          "T=32": {
+            "sat_acc": 0.4967,
+            "det_acc": 0.5033,
+            "unk_acc": 0.0,
+            "exact_acc": 0.375,
+            "edge_cons": null
+          },
+          "T=64": {
+            "sat_acc": 0.5,
+            "det_acc": 0.5095,
+            "unk_acc": 0.0,
+            "exact_acc": 0.3433,
+            "edge_cons": null
+          }
+        },
+        "ood_unseen_lex": {
+          "T=32": {
+            "sat_acc": 0.5017,
+            "det_acc": 0.5087,
+            "unk_acc": 0.0,
+            "exact_acc": 0.165,
+            "edge_cons": null
+          },
+          "T=64": {
+            "sat_acc": 0.5017,
+            "det_acc": 0.4997,
+            "unk_acc": 0.0,
+            "exact_acc": 0.1533,
+            "edge_cons": null
+          }
+        },
+        "multi_sol_unseen": {
+          "T=32": {
+            "sat_acc": 0.74,
+            "det_acc": null,
+            "unk_acc": null,
+            "exact_acc": 0.005,
+            "edge_cons": 0.5062
+          },
+          "T=64": {
+            "sat_acc": 0.74,
+            "det_acc": null,
+            "unk_acc": null,
+            "exact_acc": 0.005,
+            "edge_cons": 0.5064
+          }
+        }
+      },
+      "antonym_sep": {
+        "mean_unseen_antonym_cos": 0.9979,
+        "per_pair_cos": [
+          0.9982,
+          0.9996,
+          0.9965,
+          0.9974
+        ]
+      }
+    },
+    "B2_mlm_tansar_centered": {
+      "trainable_head_params": 1570,
+      "head_train_time_s": 7.0,
+      "coherence_pair_keys": {
+        "n_keys": 1024,
+        "mu_max": 0.9891,
+        "mu2_rms": 0.3258,
+        "mean_abs_cos": 0.2616,
+        "Lambda_K": 253.93
+      },
+      "j_audit": {
+        "val_id": {
+          "edge_sign_acc": 0.9396,
+          "anchor_sign_acc": 0.835,
+          "distractor_leak": 0.2553
+        },
+        "ood_depth_seen": {
+          "edge_sign_acc": 0.95,
+          "anchor_sign_acc": 0.84,
+          "distractor_leak": 0.2887
+        },
+        "ood_unseen_lex": {
+          "edge_sign_acc": 0.5301,
+          "anchor_sign_acc": 0.505,
+          "distractor_leak": 0.6722
+        },
+        "multi_sol_unseen": {
+          "edge_sign_acc": 0.5265,
+          "anchor_sign_acc": 0.0,
+          "distractor_leak": 0.6586
+        }
+      },
+      "evals": {
+        "val_id": {
+          "T=32": {
+            "sat_acc": 0.72,
+            "det_acc": 0.6909,
+            "unk_acc": 0.1331,
+            "exact_acc": 0.4717,
+            "edge_cons": null
+          },
+          "T=64": {
+            "sat_acc": 0.7217,
+            "det_acc": 0.7084,
+            "unk_acc": 0.1331,
+            "exact_acc": 0.465,
+            "edge_cons": null
+          }
+        },
+        "ood_depth_seen": {
+          "T=32": {
+            "sat_acc": 0.5917,
+            "det_acc": 0.602,
+            "unk_acc": 0.1244,
+            "exact_acc": 0.295,
+            "edge_cons": null
+          },
+          "T=64": {
+            "sat_acc": 0.5967,
+            "det_acc": 0.5881,
+            "unk_acc": 0.1214,
+            "exact_acc": 0.27,
+            "edge_cons": null
+          }
+        },
+        "ood_unseen_lex": {
+          "T=32": {
+            "sat_acc": 0.5,
+            "det_acc": 0.4716,
+            "unk_acc": 0.106,
+            "exact_acc": 0.2517,
+            "edge_cons": null
+          },
+          "T=64": {
+            "sat_acc": 0.5017,
+            "det_acc": 0.4882,
+            "unk_acc": 0.0817,
+            "exact_acc": 0.2367,
+            "edge_cons": null
+          }
+        },
+        "multi_sol_unseen": {
+          "T=32": {
+            "sat_acc": 0.4875,
+            "det_acc": null,
+            "unk_acc": null,
+            "exact_acc": 0.005,
+            "edge_cons": 0.5224
+          },
+          "T=64": {
+            "sat_acc": 0.5,
+            "det_acc": null,
+            "unk_acc": null,
+            "exact_acc": 0.0025,
+            "edge_cons": 0.5239
+          }
+        }
+      },
+      "antonym_sep": {
+        "mean_unseen_antonym_cos": 0.9537,
+        "per_pair_cos": [
+          0.9519,
+          0.9895,
+          0.9287,
+          0.9448
+        ]
+      }
+    },
+    "B3_nli_thm67_tansar_centered": {
+      "trainable_head_params": 1570,
+      "head_train_time_s": 7.1,
+      "coherence_pair_keys": {
+        "n_keys": 1024,
+        "mu_max": 0.991,
+        "mu2_rms": 0.3206,
+        "mean_abs_cos": 0.2571,
+        "Lambda_K": 253.13
+      },
+      "j_audit": {
+        "val_id": {
+          "edge_sign_acc": 0.9538,
+          "anchor_sign_acc": 0.9267,
+          "distractor_leak": 0.3513
+        },
+        "ood_depth_seen": {
+          "edge_sign_acc": 0.9543,
+          "anchor_sign_acc": 0.91,
+          "distractor_leak": 0.3096
+        },
+        "ood_unseen_lex": {
+          "edge_sign_acc": 0.526,
+          "anchor_sign_acc": 0.5367,
+          "distractor_leak": 0.9122
+        },
+        "multi_sol_unseen": {
+          "edge_sign_acc": 0.5273,
+          "anchor_sign_acc": 0.0,
+          "distractor_leak": 0.8621
+        }
+      },
+      "evals": {
+        "val_id": {
+          "T=32": {
+            "sat_acc": 0.76,
+            "det_acc": 0.8144,
+            "unk_acc": 0.4438,
+            "exact_acc": 0.575,
+            "edge_cons": null
+          },
+          "T=64": {
+            "sat_acc": 0.7583,
+            "det_acc": 0.8071,
+            "unk_acc": 0.4556,
+            "exact_acc": 0.5883,
+            "edge_cons": null
+          }
+        },
+        "ood_depth_seen": {
+          "T=32": {
+            "sat_acc": 0.5633,
+            "det_acc": 0.6584,
+            "unk_acc": 0.5453,
+            "exact_acc": 0.28,
+            "edge_cons": null
+          },
+          "T=64": {
+            "sat_acc": 0.565,
+            "det_acc": 0.6593,
+            "unk_acc": 0.5054,
+            "exact_acc": 0.2783,
+            "edge_cons": null
+          }
+        },
+        "ood_unseen_lex": {
+          "T=32": {
+            "sat_acc": 0.5017,
+            "det_acc": 0.3897,
+            "unk_acc": 0.3245,
+            "exact_acc": 0.2833,
+            "edge_cons": null
+          },
+          "T=64": {
+            "sat_acc": 0.5017,
+            "det_acc": 0.3959,
+            "unk_acc": 0.2914,
+            "exact_acc": 0.27,
+            "edge_cons": null
+          }
+        },
+        "multi_sol_unseen": {
+          "T=32": {
+            "sat_acc": 0.4525,
+            "det_acc": null,
+            "unk_acc": null,
+            "exact_acc": 0.0125,
+            "edge_cons": 0.5308
+          },
+          "T=64": {
+            "sat_acc": 0.475,
+            "det_acc": null,
+            "unk_acc": null,
+            "exact_acc": 0.0125,
+            "edge_cons": 0.5304
+          }
+        }
+      },
+      "antonym_sep": {
+        "mean_unseen_antonym_cos": 0.9076,
+        "per_pair_cos": [
+          0.9325,
+          0.9848,
+          0.7707,
+          0.9425
+        ]
+      },
+      "nli_adaptation": {
+        "nli_steps": 800,
+        "nli_pairs_seen": 51200,
+        "nli_train_time_s": 174.2,
+        "nli_dev_3way_acc": 0.679
+      }
+    },
+    "B4a_nli_meanpool_768d_centered": {
+      "trainable_head_params": 1570,
+      "head_train_time_s": 7.4,
+      "coherence_pair_keys": {
+        "n_keys": 1024,
+        "mu_max": 0.9817,
+        "mu2_rms": 0.3275,
+        "mean_abs_cos": 0.2697,
+        "Lambda_K": 264.11
+      },
+      "j_audit": {
+        "val_id": {
+          "edge_sign_acc": 1.0,
+          "anchor_sign_acc": 1.0,
+          "distractor_leak": 0.0047
+        },
+        "ood_depth_seen": {
+          "edge_sign_acc": 1.0,
+          "anchor_sign_acc": 1.0,
+          "distractor_leak": 0.0
+        },
+        "ood_unseen_lex": {
+          "edge_sign_acc": 0.8817,
+          "anchor_sign_acc": 1.0,
+          "distractor_leak": 0.1193
+        },
+        "multi_sol_unseen": {
+          "edge_sign_acc": 0.8814,
+          "anchor_sign_acc": 0.0,
+          "distractor_leak": 0.1241
+        }
+      },
+      "evals": {
+        "val_id": {
+          "T=32": {
+            "sat_acc": 0.975,
+            "det_acc": 1.0,
+            "unk_acc": 0.9497,
+            "exact_acc": 0.9667,
+            "edge_cons": null
+          },
+          "T=64": {
+            "sat_acc": 0.975,
+            "det_acc": 1.0,
+            "unk_acc": 0.9438,
+            "exact_acc": 0.965,
+            "edge_cons": null
+          }
+        },
+        "ood_depth_seen": {
+          "T=32": {
+            "sat_acc": 0.935,
+            "det_acc": 0.9365,
+            "unk_acc": 0.957,
+            "exact_acc": 0.8483,
+            "edge_cons": null
+          },
+          "T=64": {
+            "sat_acc": 0.935,
+            "det_acc": 0.9695,
+            "unk_acc": 0.9478,
+            "exact_acc": 0.89,
+            "edge_cons": null
+          }
+        },
+        "ood_unseen_lex": {
+          "T=32": {
+            "sat_acc": 0.535,
+            "det_acc": 0.6213,
+            "unk_acc": 0.8411,
+            "exact_acc": 0.18,
+            "edge_cons": null
+          },
+          "T=64": {
+            "sat_acc": 0.5367,
+            "det_acc": 0.6449,
+            "unk_acc": 0.7726,
+            "exact_acc": 0.1883,
+            "edge_cons": null
+          }
+        },
+        "multi_sol_unseen": {
+          "T=32": {
+            "sat_acc": 0.845,
+            "det_acc": null,
+            "unk_acc": null,
+            "exact_acc": 0.5425,
+            "edge_cons": 0.9052
+          },
+          "T=64": {
+            "sat_acc": 0.8375,
+            "det_acc": null,
+            "unk_acc": null,
+            "exact_acc": 0.5425,
+            "edge_cons": 0.9047
+          }
+        }
+      }
+    },
+    "B4b_nli_meanpool_3d_thm6_bottleneck": {
+      "trainable_head_params": 40,
+      "head_train_time_s": 5.2,
+      "coherence_pair_keys": {
+        "n_keys": 1024,
+        "mu_max": 1.0,
+        "mu2_rms": 0.8057,
+        "mean_abs_cos": 0.7593,
+        "Lambda_K": 801.42
+      },
+      "j_audit": {
+        "val_id": {
+          "edge_sign_acc": 0.9274,
+          "anchor_sign_acc": 0.7017,
+          "distractor_leak": 0.7119
+        },
+        "ood_depth_seen": {
+          "edge_sign_acc": 0.9327,
+          "anchor_sign_acc": 0.715,
+          "distractor_leak": 0.6266
+        },
+        "ood_unseen_lex": {
+          "edge_sign_acc": 0.8635,
+          "anchor_sign_acc": 0.7117,
+          "distractor_leak": 0.6077
+        },
+        "multi_sol_unseen": {
+          "edge_sign_acc": 0.8609,
+          "anchor_sign_acc": 0.0,
+          "distractor_leak": 0.5931
+        }
+      },
+      "evals": {
+        "val_id": {
+          "T=32": {
+            "sat_acc": 0.6733,
+            "det_acc": 0.6024,
+            "unk_acc": 0.3284,
+            "exact_acc": 0.445,
+            "edge_cons": null
+          },
+          "T=64": {
+            "sat_acc": 0.6733,
+            "det_acc": 0.5995,
+            "unk_acc": 0.4053,
+            "exact_acc": 0.4467,
+            "edge_cons": null
+          }
+        },
+        "ood_depth_seen": {
+          "T=32": {
+            "sat_acc": 0.6083,
+            "det_acc": 0.5053,
+            "unk_acc": 0.4224,
+            "exact_acc": 0.2783,
+            "edge_cons": null
+          },
+          "T=64": {
+            "sat_acc": 0.5967,
+            "det_acc": 0.5243,
+            "unk_acc": 0.341,
+            "exact_acc": 0.2717,
+            "edge_cons": null
+          }
+        },
+        "ood_unseen_lex": {
+          "T=32": {
+            "sat_acc": 0.5517,
+            "det_acc": 0.4727,
+            "unk_acc": 0.3687,
+            "exact_acc": 0.2217,
+            "edge_cons": null
+          },
+          "T=64": {
+            "sat_acc": 0.5567,
+            "det_acc": 0.4845,
+            "unk_acc": 0.3333,
+            "exact_acc": 0.2267,
+            "edge_cons": null
+          }
+        },
+        "multi_sol_unseen": {
+          "T=32": {
+            "sat_acc": 0.545,
+            "det_acc": null,
+            "unk_acc": null,
+            "exact_acc": 0.41,
+            "edge_cons": 0.8645
+          },
+          "T=64": {
+            "sat_acc": 0.545,
+            "det_acc": null,
+            "unk_acc": null,
+            "exact_acc": 0.415,
+            "edge_cons": 0.8658
+          }
+        }
+      },
+      "antonym_sep": {
+        "mean_unseen_antonym_cos": -0.0507,
+        "per_pair_cos": [
+          0.3682,
+          0.9827,
+          -0.8038,
+          -0.75
+        ]
+      },
+      "nli_adaptation": {
+        "steps": 1200,
+        "time_s": 257.6,
+        "dev_3way_acc": 0.826
+      }
+    }
+  }
+}

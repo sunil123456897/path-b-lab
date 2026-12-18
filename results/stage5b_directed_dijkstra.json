@@ -1,6 +1,6 @@
 {
   "leak_audit": {
-    "local_probe_val_id_exact": 0.191,
+    "local_probe_val_id_exact": 0.188,
     "local_probe_ood_exact": 0.013
   },
   "ctrl0_std_tf4": {
@@ -26,181 +26,182 @@
     }
   },
   "greens_tropical": {
-    "params": 751541,
-    "steps": 1287,
-    "final_bce": 0.511505,
+    "params": 750643,
+    "steps": 2000,
+    "train_time_s": 144.6,
+    "final_bce": 0.077982,
     "evals": {
-      "soft_beta16": {
+      "soft_beta20": {
         "T=4": {
           "val_id": {
-            "node_acc": 0.7711912618045283,
-            "path_f1": 0.7813417418723497,
-            "path_exact": 0.142
+            "node_acc": 0.9217203322334736,
+            "path_f1": 0.9286307053941909,
+            "path_exact": 0.647
           },
           "ood_depth": {
-            "node_acc": 0.6372260748959778,
-            "path_f1": 0.563047109923154,
+            "node_acc": 0.37730929264909846,
+            "path_f1": 0.06746427384513128,
             "path_exact": 0.0
           },
           "ood_extreme_ent": {
-            "node_acc": 0.5896514252277857,
-            "path_f1": 0.4444947380332692,
+            "node_acc": 0.5874780573434757,
+            "path_f1": 0.40261469555743856,
             "path_exact": 0.0
           }
         },
         "T=8": {
           "val_id": {
-            "node_acc": 0.7711912618045283,
-            "path_f1": 0.7813417418723497,
-            "path_exact": 0.142
+            "node_acc": 0.993173284787803,
+            "path_f1": 0.9941882991088725,
+            "path_exact": 0.955
           },
           "ood_depth": {
-            "node_acc": 0.6372815533980583,
-            "path_f1": 0.563201496525922,
-            "path_exact": 0.0
+            "node_acc": 0.8899861303744799,
+            "path_f1": 0.8887642340270376,
+            "path_exact": 0.304
           },
           "ood_extreme_ent": {
-            "node_acc": 0.5896514252277857,
-            "path_f1": 0.4444947380332692,
+            "node_acc": 0.47730502382345563,
+            "path_f1": 0.18844905905256326,
             "path_exact": 0.0
           }
         },
         "T=16": {
           "val_id": {
-            "node_acc": 0.7711912618045283,
-            "path_f1": 0.7813417418723497,
-            "path_exact": 0.142
+            "node_acc": 0.993173284787803,
+            "path_f1": 0.9941882991088725,
+            "path_exact": 0.955
           },
           "ood_depth": {
-            "node_acc": 0.6372815533980583,
-            "path_f1": 0.563201496525922,
-            "path_exact": 0.0
+            "node_acc": 0.9977808599167822,
+            "path_f1": 0.9979810216030689,
+            "path_exact": 0.976
           },
           "ood_extreme_ent": {
-            "node_acc": 0.5896514252277857,
-            "path_f1": 0.4444947380332692,
-            "path_exact": 0.0
+            "node_acc": 0.985287971244671,
+            "path_f1": 0.9862241703193487,
+            "path_exact": 0.7775
           }
         },
         "T=32": {
           "val_id": {
-            "node_acc": 0.7711912618045283,
-            "path_f1": 0.7813417418723497,
-            "path_exact": 0.142
+            "node_acc": 0.993173284787803,
+            "path_f1": 0.9941882991088725,
+            "path_exact": 0.955
           },
           "ood_depth": {
-            "node_acc": 0.6372815533980583,
-            "path_f1": 0.563201496525922,
-            "path_exact": 0.0
+            "node_acc": 0.9977808599167822,
+            "path_f1": 0.9979810216030689,
+            "path_exact": 0.976
           },
           "ood_extreme_ent": {
-            "node_acc": 0.5896514252277857,
-            "path_f1": 0.4444947380332692,
-            "path_exact": 0.0
+            "node_acc": 0.9997492267825796,
+            "path_f1": 0.9997683576557794,
+            "path_exact": 0.9925
           }
         },
         "T=64": {
           "val_id": {
-            "node_acc": 0.7711912618045283,
-            "path_f1": 0.7813417418723497,
-            "path_exact": 0.142
+            "node_acc": 0.993173284787803,
+            "path_f1": 0.9941882991088725,
+            "path_exact": 0.955
           },
           "ood_depth": {
-            "node_acc": 0.6372815533980583,
-            "path_f1": 0.563201496525922,
-            "path_exact": 0.0
+            "node_acc": 0.9977808599167822,
+            "path_f1": 0.9979810216030689,
+            "path_exact": 0.976
           },
           "ood_extreme_ent": {
-            "node_acc": 0.5896514252277857,
-            "path_f1": 0.4444947380332692,
-            "path_exact": 0.0
+            "node_acc": 0.9997492267825796,
+            "path_f1": 0.9997683576557794,
+            "path_exact": 0.9925
           }
         }
       },
       "hard_min": {
         "T=4": {
           "val_id": {
-            "node_acc": 0.7639094322448515,
-            "path_f1": 0.7712490353874987,
-            "path_exact": 0.132
+            "node_acc": 0.9217203322334736,
+            "path_f1": 0.9286307053941909,
+            "path_exact": 0.647
           },
           "ood_depth": {
-            "node_acc": 0.6269070735090153,
-            "path_f1": 0.5407989074769546,
+            "node_acc": 0.37730929264909846,
+            "path_f1": 0.06746427384513128,
             "path_exact": 0.0
           },
           "ood_extreme_ent": {
-            "node_acc": 0.5665802892251107,
-            "path_f1": 0.38030357356280625,
+            "node_acc": 0.492267825796205,
+            "path_f1": 0.11715116279069768,
             "path_exact": 0.0
           }
         },
         "T=8": {
           "val_id": {
-            "node_acc": 0.7639094322448515,
-            "path_f1": 0.7712490353874987,
-            "path_exact": 0.132
+            "node_acc": 0.993173284787803,
+            "path_f1": 0.9941882991088725,
+            "path_exact": 0.955
           },
           "ood_depth": {
-            "node_acc": 0.6325104022191401,
-            "path_f1": 0.5516447813726817,
-            "path_exact": 0.0
+            "node_acc": 0.8899861303744799,
+            "path_f1": 0.8887642340270376,
+            "path_exact": 0.304
           },
           "ood_extreme_ent": {
-            "node_acc": 0.5735183482404079,
-            "path_f1": 0.39919924634950543,
+            "node_acc": 0.47730502382345563,
+            "path_f1": 0.18844905905256326,
             "path_exact": 0.0
           }
         },
         "T=16": {
           "val_id": {
-            "node_acc": 0.7639094322448515,
-            "path_f1": 0.7712490353874987,
-            "path_exact": 0.132
+            "node_acc": 0.993173284787803,
+            "path_f1": 0.9941882991088725,
+            "path_exact": 0.955
           },
           "ood_depth": {
-            "node_acc": 0.632621359223301,
-            "path_f1": 0.5518408229561451,
-            "path_exact": 0.0
+            "node_acc": 0.9977808599167822,
+            "path_f1": 0.9979810216030689,
+            "path_exact": 0.976
           },
           "ood_extreme_ent": {
-            "node_acc": 0.5762768536320321,
-            "path_f1": 0.405674756712393,
-            "path_exact": 0.0
+            "node_acc": 0.985287971244671,
+            "path_f1": 0.9862241703193487,
+            "path_exact": 0.7775
           }
         },
         "T=32": {
           "val_id": {
-            "node_acc": 0.7639094322448515,
-            "path_f1": 0.7712490353874987,
-            "path_exact": 0.132
+            "node_acc": 0.993173284787803,
+            "path_f1": 0.9941882991088725,
+            "path_exact": 0.955
           },
           "ood_depth": {
-            "node_acc": 0.632621359223301,
-            "path_f1": 0.5518408229561451,
-            "path_exact": 0.0
+            "node_acc": 0.9977808599167822,
+            "path_f1": 0.9979810216030689,
+            "path_exact": 0.976
           },
           "ood_extreme_ent": {
-            "node_acc": 0.5762768536320321,
-            "path_f1": 0.405674756712393,
-            "path_exact": 0.0
+            "node_acc": 0.9997492267825796,
+            "path_f1": 0.9997683576557794,
+            "path_exact": 0.9925
           }
         },
         "T=64": {
           "val_id": {
-            "node_acc": 0.7639094322448515,
-            "path_f1": 0.7712490353874987,
-            "path_exact": 0.132
+            "node_acc": 0.993173284787803,
+            "path_f1": 0.9941882991088725,
+            "path_exact": 0.955
           },
           "ood_depth": {
-            "node_acc": 0.632621359223301,
-            "path_f1": 0.5518408229561451,
-            "path_exact": 0.0
+            "node_acc": 0.9977808599167822,
+            "path_f1": 0.9979810216030689,
+            "path_exact": 0.976
           },
           "ood_extreme_ent": {
-            "node_acc": 0.5762768536320321,
-            "path_f1": 0.405674756712393,
-            "path_exact": 0.0
+            "node_acc": 0.9997492267825796,
+            "path_f1": 0.9997683576557794,
+            "path_exact": 0.9925
           }
         }
       }
@@ -208,56 +209,562 @@
     "physics_audit_ood_depth": {
       "discovered_metric": {
         "W1": {
-          "fwd_mean": 626.392,
-          "rev_mean": 0.25
+          "fwd_mean": 1.0,
+          "rev_mean": 1999.834
         },
         "W2": {
-          "fwd_mean": 0.25,
-          "rev_mean": 0.25
+          "fwd_mean": 7.506,
+          "rev_mean": 1994.437
         },
         "W4": {
-          "fwd_mean": 672.381,
-          "rev_mean": 0.25
+          "fwd_mean": 17.599,
+          "rev_mean": 1982.207
         },
         "NOISE": {
-          "fwd_mean": 659.974,
-          "rev_mean": 0.25
+          "fwd_mean": 1999.598,
+          "rev_mean": 1999.599
         },
-        "active_dir": "rev_mean",
-        "ratio_W2_over_W1": 1.0,
-        "ratio_W4_over_W1": 1.0
+        "active_dir": "fwd_mean",
+        "ratio_W2_over_W1": 7.506,
+        "ratio_W4_over_W1": 17.599
       },
-      "best_dFwd_channel": 14,
-      "best_dFwd_abs_corr": 0.4007,
-      "best_dBwd_channel": 9,
-      "best_dBwd_abs_corr": 0.3065
+      "best_dFwd_channel": 1,
+      "best_dFwd_abs_corr": 0.9443,
+      "best_dBwd_channel": 4,
+      "best_dBwd_abs_corr": 0.93
     },
     "physics_audit_ood_extreme_ent": {
       "discovered_metric": {
         "W1": {
-          "fwd_mean": 626.388,
-          "rev_mean": 0.25
+          "fwd_mean": 1.0,
+          "rev_mean": 1999.808
         },
         "W2": {
-          "fwd_mean": 0.25,
-          "rev_mean": 0.25
+          "fwd_mean": 7.318,
+          "rev_mean": 1994.297
         },
         "W4": {
-          "fwd_mean": 672.392,
-          "rev_mean": 0.25
+          "fwd_mean": 17.139,
+          "rev_mean": 1981.917
         },
         "NOISE": {
-          "fwd_mean": 659.994,
-          "rev_mean": 0.25
+          "fwd_mean": 1999.59,
+          "rev_mean": 1999.591
         },
-        "active_dir": "rev_mean",
-        "ratio_W2_over_W1": 1.0,
-        "ratio_W4_over_W1": 1.0
+        "active_dir": "fwd_mean",
+        "ratio_W2_over_W1": 7.318,
+        "ratio_W4_over_W1": 17.139
       },
-      "best_dFwd_channel": 14,
-      "best_dFwd_abs_corr": 0.3474,
-      "best_dBwd_channel": 13,
-      "best_dBwd_abs_corr": 0.3168
+      "best_dFwd_channel": 1,
+      "best_dFwd_abs_corr": 0.9534,
+      "best_dBwd_channel": 4,
+      "best_dBwd_abs_corr": 0.944
+    }
+  },
+  "greens_tropical_multiseed": {
+    "42": {
+      "params": 750643,
+      "steps": 2000,
+      "train_time_s": 144.6,
+      "final_bce": 0.077982,
+      "evals": {
+        "soft_beta20": {
+          "T=4": {
+            "val_id": {
+              "node_acc": 0.9217203322334736,
+              "path_f1": 0.9286307053941909,
+              "path_exact": 0.647
+            },
+            "ood_depth": {
+              "node_acc": 0.37730929264909846,
+              "path_f1": 0.06746427384513128,
+              "path_exact": 0.0
+            },
+            "ood_extreme_ent": {
+              "node_acc": 0.5874780573434757,
+              "path_f1": 0.40261469555743856,
+              "path_exact": 0.0
+            }
+          },
+          "T=8": {
+            "val_id": {
+              "node_acc": 0.993173284787803,
+              "path_f1": 0.9941882991088725,
+              "path_exact": 0.955
+            },
+            "ood_depth": {
+              "node_acc": 0.8899861303744799,
+              "path_f1": 0.8887642340270376,
+              "path_exact": 0.304
+            },
+            "ood_extreme_ent": {
+              "node_acc": 0.47730502382345563,
+              "path_f1": 0.18844905905256326,
+              "path_exact": 0.0
+            }
+          },
+          "T=16": {
+            "val_id": {
+              "node_acc": 0.993173284787803,
+              "path_f1": 0.9941882991088725,
+              "path_exact": 0.955
+            },
+            "ood_depth": {
+              "node_acc": 0.9977808599167822,
+              "path_f1": 0.9979810216030689,
+              "path_exact": 0.976
+            },
+            "ood_extreme_ent": {
+              "node_acc": 0.985287971244671,
+              "path_f1": 0.9862241703193487,
+              "path_exact": 0.7775
+            }
+          },
+          "T=32": {
+            "val_id": {
+              "node_acc": 0.993173284787803,
+              "path_f1": 0.9941882991088725,
+              "path_exact": 0.955
+            },
+            "ood_depth": {
+              "node_acc": 0.9977808599167822,
+              "path_f1": 0.9979810216030689,
+              "path_exact": 0.976
+            },
+            "ood_extreme_ent": {
+              "node_acc": 0.9997492267825796,
+              "path_f1": 0.9997683576557794,
+              "path_exact": 0.9925
+            }
+          },
+          "T=64": {
+            "val_id": {
+              "node_acc": 0.993173284787803,
+              "path_f1": 0.9941882991088725,
+              "path_exact": 0.955
+            },
+            "ood_depth": {
+              "node_acc": 0.9977808599167822,
+              "path_f1": 0.9979810216030689,
+              "path_exact": 0.976
+            },
+            "ood_extreme_ent": {
+              "node_acc": 0.9997492267825796,
+              "path_f1": 0.9997683576557794,
+              "path_exact": 0.9925
+            }
+          }
+        },
+        "hard_min": {
+          "T=4": {
+            "val_id": {
+              "node_acc": 0.9217203322334736,
+              "path_f1": 0.9286307053941909,
+              "path_exact": 0.647
+            },
+            "ood_depth": {
+              "node_acc": 0.37730929264909846,
+              "path_f1": 0.06746427384513128,
+              "path_exact": 0.0
+            },
+            "ood_extreme_ent": {
+              "node_acc": 0.492267825796205,
+              "path_f1": 0.11715116279069768,
+              "path_exact": 0.0
+            }
+          },
+          "T=8": {
+            "val_id": {
+              "node_acc": 0.993173284787803,
+              "path_f1": 0.9941882991088725,
+              "path_exact": 0.955
+            },
+            "ood_depth": {
+              "node_acc": 0.8899861303744799,
+              "path_f1": 0.8887642340270376,
+              "path_exact": 0.304
+            },
+            "ood_extreme_ent": {
+              "node_acc": 0.47730502382345563,
+              "path_f1": 0.18844905905256326,
+              "path_exact": 0.0
+            }
+          },
+          "T=16": {
+            "val_id": {
+              "node_acc": 0.993173284787803,
+              "path_f1": 0.9941882991088725,
+              "path_exact": 0.955
+            },
+            "ood_depth": {
+              "node_acc": 0.9977808599167822,
+              "path_f1": 0.9979810216030689,
+              "path_exact": 0.976
+            },
+            "ood_extreme_ent": {
+              "node_acc": 0.985287971244671,
+              "path_f1": 0.9862241703193487,
+              "path_exact": 0.7775
+            }
+          },
+          "T=32": {
+            "val_id": {
+              "node_acc": 0.993173284787803,
+              "path_f1": 0.9941882991088725,
+              "path_exact": 0.955
+            },
+            "ood_depth": {
+              "node_acc": 0.9977808599167822,
+              "path_f1": 0.9979810216030689,
+              "path_exact": 0.976
+            },
+            "ood_extreme_ent": {
+              "node_acc": 0.9997492267825796,
+              "path_f1": 0.9997683576557794,
+              "path_exact": 0.9925
+            }
+          },
+          "T=64": {
+            "val_id": {
+              "node_acc": 0.993173284787803,
+              "path_f1": 0.9941882991088725,
+              "path_exact": 0.955
+            },
+            "ood_depth": {
+              "node_acc": 0.9977808599167822,
+              "path_f1": 0.9979810216030689,
+              "path_exact": 0.976
+            },
+            "ood_extreme_ent": {
+              "node_acc": 0.9997492267825796,
+              "path_f1": 0.9997683576557794,
+              "path_exact": 0.9925
+            }
+          }
+        }
+      },
+      "physics_audit_ood_depth": {
+        "discovered_metric": {
+          "W1": {
+            "fwd_mean": 1.0,
+            "rev_mean": 1999.834
+          },
+          "W2": {
+            "fwd_mean": 7.506,
+            "rev_mean": 1994.437
+          },
+          "W4": {
+            "fwd_mean": 17.599,
+            "rev_mean": 1982.207
+          },
+          "NOISE": {
+            "fwd_mean": 1999.598,
+            "rev_mean": 1999.599
+          },
+          "active_dir": "fwd_mean",
+          "ratio_W2_over_W1": 7.506,
+          "ratio_W4_over_W1": 17.599
+        },
+        "best_dFwd_channel": 1,
+        "best_dFwd_abs_corr": 0.9443,
+        "best_dBwd_channel": 4,
+        "best_dBwd_abs_corr": 0.93
+      },
+      "physics_audit_ood_extreme_ent": {
+        "discovered_metric": {
+          "W1": {
+            "fwd_mean": 1.0,
+            "rev_mean": 1999.808
+          },
+          "W2": {
+            "fwd_mean": 7.318,
+            "rev_mean": 1994.297
+          },
+          "W4": {
+            "fwd_mean": 17.139,
+            "rev_mean": 1981.917
+          },
+          "NOISE": {
+            "fwd_mean": 1999.59,
+            "rev_mean": 1999.591
+          },
+          "active_dir": "fwd_mean",
+          "ratio_W2_over_W1": 7.318,
+          "ratio_W4_over_W1": 17.139
+        },
+        "best_dFwd_channel": 1,
+        "best_dFwd_abs_corr": 0.9534,
+        "best_dBwd_channel": 4,
+        "best_dBwd_abs_corr": 0.944
+      }
+    },
+    "101": {
+      "params": 750643,
+      "steps": 2000,
+      "train_time_s": 143.4,
+      "final_bce": 0.057619,
+      "evals": {
+        "soft_beta20": {
+          "T=32": {
+            "val_id": {
+              "node_acc": 1.0,
+              "path_f1": 1.0,
+              "path_exact": 1.0
+            },
+            "ood_depth": {
+              "node_acc": 0.6002773925104022,
+              "path_f1": 0.42667303254555583,
+              "path_exact": 0.2
+            },
+            "ood_extreme_ent": {
+              "node_acc": 0.5354844102649837,
+              "path_f1": 0.2898402555910543,
+              "path_exact": 0.0
+            }
+          },
+          "T=64": {
+            "val_id": {
+              "node_acc": 1.0,
+              "path_f1": 1.0,
+              "path_exact": 1.0
+            },
+            "ood_depth": {
+              "node_acc": 0.6002773925104022,
+              "path_f1": 0.42667303254555583,
+              "path_exact": 0.2
+            },
+            "ood_extreme_ent": {
+              "node_acc": 0.5354844102649837,
+              "path_f1": 0.2898402555910543,
+              "path_exact": 0.0
+            }
+          }
+        },
+        "hard_min": {
+          "T=32": {
+            "val_id": {
+              "node_acc": 1.0,
+              "path_f1": 1.0,
+              "path_exact": 1.0
+            },
+            "ood_depth": {
+              "node_acc": 1.0,
+              "path_f1": 1.0,
+              "path_exact": 1.0
+            },
+            "ood_extreme_ent": {
+              "node_acc": 1.0,
+              "path_f1": 1.0,
+              "path_exact": 1.0
+            }
+          },
+          "T=64": {
+            "val_id": {
+              "node_acc": 1.0,
+              "path_f1": 1.0,
+              "path_exact": 1.0
+            },
+            "ood_depth": {
+              "node_acc": 1.0,
+              "path_f1": 1.0,
+              "path_exact": 1.0
+            },
+            "ood_extreme_ent": {
+              "node_acc": 1.0,
+              "path_f1": 1.0,
+              "path_exact": 1.0
+            }
+          }
+        }
+      },
+      "physics_audit_ood_depth": {
+        "discovered_metric": {
+          "W1": {
+            "fwd_mean": 1985.691,
+            "rev_mean": 1.003
+          },
+          "W2": {
+            "fwd_mean": 1997.34,
+            "rev_mean": 5.122
+          },
+          "W4": {
+            "fwd_mean": 1998.605,
+            "rev_mean": 10.424
+          },
+          "NOISE": {
+            "fwd_mean": 1964.533,
+            "rev_mean": 1970.235
+          },
+          "active_dir": "rev_mean",
+          "ratio_W2_over_W1": 5.107,
+          "ratio_W4_over_W1": 10.393
+        },
+        "best_dFwd_channel": 4,
+        "best_dFwd_abs_corr": 0.9708,
+        "best_dBwd_channel": 1,
+        "best_dBwd_abs_corr": 0.9645
+      },
+      "physics_audit_ood_extreme_ent": {
+        "discovered_metric": {
+          "W1": {
+            "fwd_mean": 1985.635,
+            "rev_mean": 1.002
+          },
+          "W2": {
+            "fwd_mean": 1997.381,
+            "rev_mean": 5.215
+          },
+          "W4": {
+            "fwd_mean": 1998.6,
+            "rev_mean": 10.412
+          },
+          "NOISE": {
+            "fwd_mean": 1964.398,
+            "rev_mean": 1970.197
+          },
+          "active_dir": "rev_mean",
+          "ratio_W2_over_W1": 5.205,
+          "ratio_W4_over_W1": 10.391
+        },
+        "best_dFwd_channel": 4,
+        "best_dFwd_abs_corr": 0.9772,
+        "best_dBwd_channel": 1,
+        "best_dBwd_abs_corr": 0.9733
+      }
+    },
+    "202": {
+      "params": 750643,
+      "steps": 2000,
+      "train_time_s": 143.8,
+      "final_bce": 0.061794,
+      "evals": {
+        "soft_beta20": {
+          "T=32": {
+            "val_id": {
+              "node_acc": 1.0,
+              "path_f1": 1.0,
+              "path_exact": 1.0
+            },
+            "ood_depth": {
+              "node_acc": 1.0,
+              "path_f1": 1.0,
+              "path_exact": 1.0
+            },
+            "ood_extreme_ent": {
+              "node_acc": 1.0,
+              "path_f1": 1.0,
+              "path_exact": 1.0
+            }
+          },
+          "T=64": {
+            "val_id": {
+              "node_acc": 1.0,
+              "path_f1": 1.0,
+              "path_exact": 1.0
+            },
+            "ood_depth": {
+              "node_acc": 1.0,
+              "path_f1": 1.0,
+              "path_exact": 1.0
+            },
+            "ood_extreme_ent": {
+              "node_acc": 1.0,
+              "path_f1": 1.0,
+              "path_exact": 1.0
+            }
+          }
+        },
+        "hard_min": {
+          "T=32": {
+            "val_id": {
+              "node_acc": 1.0,
+              "path_f1": 1.0,
+              "path_exact": 1.0
+            },
+            "ood_depth": {
+              "node_acc": 1.0,
+              "path_f1": 1.0,
+              "path_exact": 1.0
+            },
+            "ood_extreme_ent": {
+              "node_acc": 1.0,
+              "path_f1": 1.0,
+              "path_exact": 1.0
+            }
+          },
+          "T=64": {
+            "val_id": {
+              "node_acc": 1.0,
+              "path_f1": 1.0,
+              "path_exact": 1.0
+            },
+            "ood_depth": {
+              "node_acc": 1.0,
+              "path_f1": 1.0,
+              "path_exact": 1.0
+            },
+            "ood_extreme_ent": {
+              "node_acc": 1.0,
+              "path_f1": 1.0,
+              "path_exact": 1.0
+            }
+          }
+        }
+      },
+      "physics_audit_ood_depth": {
+        "discovered_metric": {
+          "W1": {
+            "fwd_mean": 1999.344,
+            "rev_mean": 1.001
+          },
+          "W2": {
+            "fwd_mean": 1995.168,
+            "rev_mean": 6.769
+          },
+          "W4": {
+            "fwd_mean": 1989.36,
+            "rev_mean": 12.955
+          },
+          "NOISE": {
+            "fwd_mean": 1808.489,
+            "rev_mean": 1891.923
+          },
+          "active_dir": "rev_mean",
+          "ratio_W2_over_W1": 6.762,
+          "ratio_W4_over_W1": 12.942
+        },
+        "best_dFwd_channel": 5,
+        "best_dFwd_abs_corr": 0.9651,
+        "best_dBwd_channel": 0,
+        "best_dBwd_abs_corr": 0.9568
+      },
+      "physics_audit_ood_extreme_ent": {
+        "discovered_metric": {
+          "W1": {
+            "fwd_mean": 1999.345,
+            "rev_mean": 1.0
+          },
+          "W2": {
+            "fwd_mean": 1995.169,
+            "rev_mean": 6.777
+          },
+          "W4": {
+            "fwd_mean": 1989.383,
+            "rev_mean": 12.945
+          },
+          "NOISE": {
+            "fwd_mean": 1808.555,
+            "rev_mean": 1891.988
+          },
+          "active_dir": "rev_mean",
+          "ratio_W2_over_W1": 6.777,
+          "ratio_W4_over_W1": 12.945
+        },
+        "best_dFwd_channel": 5,
+        "best_dFwd_abs_corr": 0.9728,
+        "best_dBwd_channel": 0,
+        "best_dBwd_abs_corr": 0.9678
+      }
     }
   }
 }

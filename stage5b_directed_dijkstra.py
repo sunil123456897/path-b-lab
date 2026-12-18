@@ -48,8 +48,8 @@ NUM_ENT_VOCAB = 64
 DIJK_VOCAB_SIZE = ENT_OFFSET + NUM_ENT_VOCAB  # 74
 
 WEIGHT_TO_TOK = {1: W1_ID, 2: W2_ID, 4: W4_ID}
-M_INF = 1000.0
-TAU_BARRIER = 25.0
+M_INF = 2000.0
+TAU_BARRIER = 30.0
 
 
 @dataclass
@@ -367,7 +367,13 @@ class CtrlStdTF4(nn.Module):
 
 
 class GreensTropicalGeneral(nn.Module):
-    """Exact same Path-B GreensTropicalCavity with unbounded positive directed metric + clean open init!"""
+    """Pure Path-B GreensTropicalCavity for Directed Weighted Cyclic Graphs (ZERO hardcoded token IDs!):
+      1. Learned-arity factor separation from cosine binding A (unary arity==1 -> point sources, binary -> metric)
+      2. Exact shift-gauge-invariant directed metric: w_fwd = exp(cap(u - u_min)) in [1, M_INF], w_bwd = w_fwd.T
+         (eliminates Boltzmann negative-cycle collapse and step-1 bias avalanche by construction)
+      3. Cosine-threshold entity binding: bind_null = bind_scale * theta_null, theta in [0.25, 0.75]
+      4. Null-free point-source softmax + amplitude-weighted token entropy + exact-zero ReLU alpha (wd=0).
+    """
 
     def __init__(
         self,
@@ -377,7 +383,7 @@ class GreensTropicalGeneral(nn.Module):
         d_ff: int = 512,
         n_enc_layers: int = 2,
         d_fac: int = 96,
-        k_pot: int = 16,
+        k_pot: int = 8,
     ):
         super().__init__()
         assert k_pot % 2 == 0
@@ -385,27 +391,23 @@ class GreensTropicalGeneral(nn.Module):
 
         self.tok_emb = nn.Embedding(vocab_size, d_model)
         self.var_emb = nn.Parameter(torch.randn(1, 1, 1, d_model) * 0.02)
-        self.bind_scale = nn.Parameter(torch.tensor(18.0))
-        self.bind_null = nn.Parameter(torch.tensor(9.0))
+        self.raw_bind_scale = nn.Parameter(torch.tensor(2.0))
+        self.raw_null_thresh = nn.Parameter(torch.tensor(0.0))
 
         self.enc_blocks = nn.ModuleList([TransformerBlock(d_model, n_heads, d_ff) for _ in range(n_enc_layers)])
         self.enc_norm = RMSNorm(d_model)
         self.to_fac = nn.Linear(d_model, d_fac, bias=False)
 
         self.src_net = nn.Sequential(nn.Linear(d_fac, d_fac), nn.SiLU(), nn.Linear(d_fac, k_pot))
-        nn.init.normal_(self.src_net[-1].weight, std=0.15)
+        nn.init.normal_(self.src_net[-1].weight, std=0.25)
         nn.init.zeros_(self.src_net[-1].bias)
-        self.src_null_logit = nn.Parameter(torch.zeros(k_pot))
 
-        # Unbounded positive directed edge cost: `0.25 + softplus(cost) + TAU * softplus(-z_open)`
-        self.metric_net = nn.Sequential(nn.Linear(2 * d_fac, d_fac), nn.SiLU(), nn.Linear(d_fac, 2))
+        self.metric_net = nn.Sequential(nn.Linear(2 * d_fac, d_fac), nn.SiLU(), nn.Linear(d_fac, 1, bias=False))
         nn.init.normal_(self.metric_net[-1].weight, std=0.05)
-        with torch.no_grad():
-            self.metric_net[-1].bias[0] = 1.0   # init active cost ~ 1.56
-            self.metric_net[-1].bias[1] = 2.0   # init open gate ~ 0.88
 
-        self.raw_alpha = nn.Parameter(torch.linspace(-1.2, -0.4, k_pot))
+        self.raw_alpha = nn.Parameter(torch.full((k_pot,), 0.45))
         self.ro_bias = nn.Parameter(torch.tensor(1.5))
+        self.log_m_inf = math.log(M_INF)
 
     def compile_energy(self, b: Dict, device: torch.device):
         ct = b["clause_toks"].to(device); cm = b["clause_tok_mask"].to(device)
@@ -414,10 +416,16 @@ class GreensTropicalGeneral(nn.Module):
 
         ec = F.normalize(self.tok_emb(ct).float(), dim=-1, eps=1e-6)
         eq = F.normalize(self.tok_emb(qt).float(), dim=-1, eps=1e-6)
-        logits = (torch.einsum("bcld,bnd->bcln", ec, eq) * self.bind_scale.clamp(4.0, 40.0)).masked_fill(~nm[:, None, None, :], -1e4)
-        null_col = self.bind_null.clamp(2.0, 25.0).view(1, 1, 1, 1).expand(B, C, Ls, 1)
+        b_scale = (18.0 + F.softplus(self.raw_bind_scale.float())).clamp(max=40.0)
+        b_thresh = 0.25 + 0.50 * torch.sigmoid(self.raw_null_thresh.float())
+        logits = (torch.einsum("bcld,bnd->bcln", ec, eq) * b_scale).masked_fill(~nm[:, None, None, :], -1e4)
+        null_col = (b_scale * b_thresh).view(1, 1, 1, 1).expand(B, C, Ls, 1)
         A = torch.softmax(torch.cat([logits, null_col], dim=-1), dim=-1)[..., :-1] * (cm & cv.unsqueeze(-1)).unsqueeze(-1).float()
         p_ent = A.sum(dim=-1, keepdim=True).clamp(0.0, 1.0)
+
+        # Learned clause arity strictly from entity binding A (zero hardcoded token IDs!)
+        clause_arity = p_ent.squeeze(-1).sum(dim=-1)
+        is_unary_clause = (clause_arity > 0.5) & (clause_arity < 1.5) & cv
 
         same_e = torch.einsum("bcln,bcmn->bclm", A.detach(), A.detach()) > 0.35
         cav = cm[:, :, None, :] & (~torch.eye(Ls, device=device, dtype=torch.bool)[None, None]) & (~same_e)
@@ -435,18 +443,29 @@ class GreensTropicalGeneral(nn.Module):
         hf = self.to_fac(self.enc_norm(x)).view(B, C, Ls, self.d_fac) * cv[:, :, None, None].to(x.dtype)
 
         z_src_tok = self.src_net(hf).float()
-        ent_valid = (p_ent.squeeze(-1) > 0.25) & cm & cv.unsqueeze(-1)
+        ent_valid = (p_ent.squeeze(-1) > 0.25) & cm & is_unary_clause.unsqueeze(-1)
+        has_u = ent_valid.reshape(B, -1).any(dim=1)
+        if not has_u.all():
+            ent_valid = torch.where(has_u[:, None, None], ent_valid, (p_ent.squeeze(-1) > 0.25) & cm & cv.unsqueeze(-1))
         z_flat = z_src_tok.reshape(B, C * Ls, self.k_pot).masked_fill(~ent_valid.reshape(B, C * Ls, 1), -1e4)
-        null_slot = self.src_null_logit.float().view(1, 1, self.k_pot).expand(B, 1, self.k_pot)
-        log_p_all = F.log_softmax(torch.cat([z_flat, null_slot], dim=1), dim=1)
-        src_entropy = -(log_p_all.exp() * log_p_all).sum(dim=1).mean()
-        e_src_flat = (-TAU_BARRIER * log_p_all[:, :-1, :]).clamp(min=0.0, max=M_INF)
+        log_p_tok = F.log_softmax(z_flat, dim=1)
+        p_tok = log_p_tok.exp()
+        ch_ent = -(p_tok * log_p_tok).sum(dim=1).mean(dim=0)
+        e_src_flat = (-TAU_BARRIER * log_p_tok).clamp(min=0.0, max=M_INF)
 
-        # Shared directed metric w_fwd(m_src -> l_dst) + exact transpose w_bwd(l_dst -> m_src)
+        # Shared shift-gauge-invariant directed metric w_fwd in [1, M_INF] + exact transpose w_bwd
         hf_dst = hf.unsqueeze(3).expand(B, C, Ls, Ls, self.d_fac)
         hf_src = hf.unsqueeze(2).expand(B, C, Ls, Ls, self.d_fac)
-        m_out = self.metric_net(torch.cat([hf_src, hf_dst], dim=-1)).float()
-        w_fwd = ((0.25 + F.softplus(m_out[..., 0])) + TAU_BARRIER * F.softplus(-m_out[..., 1])).clamp(max=M_INF)
+        u_raw = self.metric_net(torch.cat([hf_src, hf_dst], dim=-1)).squeeze(-1).float()
+
+        pair_mask = ((p_ent.squeeze(-1).unsqueeze(-1) > 0.25) & (p_ent.squeeze(-1).unsqueeze(2) > 0.25) & cav & cv[:, :, None, None])
+        u_masked = u_raw.masked_fill(~pair_mask, 1e9)
+        u_min = u_masked.amin(dim=(1, 2, 3), keepdim=True)
+        has_pair = pair_mask.any(dim=(1, 2, 3), keepdim=True)
+        u_min = torch.where(has_pair, u_min, torch.zeros_like(u_min))
+        u_rel = (u_raw - u_min).clamp(min=0.0)
+        u_cap = self.log_m_inf - F.softplus(self.log_m_inf - u_rel)
+        w_fwd = torch.exp(u_cap.clamp(min=0.0))
         w_bwd = w_fwd.transpose(2, 3)
 
         Kh = self.k_pot // 2
@@ -456,10 +475,10 @@ class GreensTropicalGeneral(nn.Module):
         log_w_src = torch.where(w_src_mask > 1e-4, torch.log(w_src_mask.clamp(min=1e-4)), torch.full_like(w_src_mask, -1e4))
         A_flat = A.reshape(B, C * Ls, N)
         log_A = torch.where(A_flat > 1e-4, torch.log(A_flat.clamp(min=1e-4)), torch.full_like(A_flat, -1e4))
-        # Physical edge sparsity (Occam's razor: keep non-edges like NOISE & reverse directions closed!)
-        pair_valid = (p_ent * p_ent.squeeze(-1).unsqueeze(2)) * cav.float() * cv[:, :, None, None].float()
-        edge_open_sp = (torch.sigmoid(m_out[..., 1]) * pair_valid).sum() / pair_valid.sum().clamp(min=1.0)
-        return A, p_ent, log_A, log_w_src, e_src_flat, w_pair, w_fwd, nm, src_entropy, edge_open_sp
+
+        valid_u = u_cap[pair_mask]
+        dead_u_reward = F.relu(valid_u - 4.5).mean() if valid_u.numel() > 0 else torch.tensor(0.0, device=device)
+        return A, p_ent, log_A, log_w_src, e_src_flat, w_pair, w_fwd, nm, ch_ent, dead_u_reward
 
     def aggregate_to_nodes(self, e_tok_flat, log_A, beta: float, hard_min: bool = False, base_energy=None):
         B, CL, K = e_tok_flat.shape; N = log_A.size(2)
@@ -492,21 +511,24 @@ class GreensTropicalGeneral(nn.Module):
             phi = self.aggregate_to_nodes(e_in_tok.reshape(B, C * Ls, K), log_A, beta=beta, hard_min=hard_min, base_energy=E_src)
         return phi * nm.float().unsqueeze(-1)
 
-    def readout_logits(self, phi, nm):
-        alpha = F.softplus(self.raw_alpha.float())
+    def readout_logits(self, phi, nm, use_softplus_alpha: bool = False):
+        alpha = (F.softplus(self.raw_alpha.float() * 4.0) / 4.0) if use_softplus_alpha else F.relu(self.raw_alpha.float())
         E = torch.einsum("bnk,k->bn", phi, alpha)
         E_min = E.masked_fill(~nm, 1e9).amin(dim=1, keepdim=True)
         gap = (E - E_min).clamp(min=0.0) * nm.float()
-        return self.ro_bias.float() - gap, alpha.sum()
+        return self.ro_bias.float() - gap, alpha
 
-    def forward_train(self, b, device, beta: float, n_steps: int = 10):
-        A, p_ent, log_A, log_w_src, e_src_flat, w_pair, _, nm, src_ent, edge_sp = self.compile_energy(b, device)
+    def forward_train(self, b, device, beta: float, n_steps: int = 10, use_softplus_alpha: bool = False):
+        A, p_ent, log_A, log_w_src, e_src_flat, w_pair, _, nm, ch_ent, dead_u = self.compile_energy(b, device)
         phi = self.relax(A, p_ent, log_A, log_w_src, e_src_flat, w_pair, nm, n_steps=n_steps, beta=beta, hard_min=False)
-        logits, a_l1 = self.readout_logits(phi, nm)
-        return logits, src_ent, a_l1, edge_sp
+        logits, alpha = self.readout_logits(phi, nm, use_softplus_alpha=use_softplus_alpha)
+        w_ent = (alpha / alpha.sum().clamp(min=1e-6) * ch_ent).sum()
+        Kh = self.k_pot // 2
+        adj_diff = (alpha[:Kh].sum() - alpha[Kh:].sum()) ** 2
+        return logits, w_ent, alpha.sum(), dead_u, adj_diff
 
     @torch.no_grad()
-    def forward(self, b, device, n_steps: int = 24, beta: float = 16.0, hard_min: bool = False, return_phi: bool = False):
+    def forward(self, b, device, n_steps: int = 24, beta: float = 20.0, hard_min: bool = False, return_phi: bool = False):
         A, p_ent, log_A, log_w_src, e_src_flat, w_pair, _, nm, _, _ = self.compile_energy(b, device)
         phi = self.relax(A, p_ent, log_A, log_w_src, e_src_flat, w_pair, nm, n_steps=n_steps, beta=beta, hard_min=hard_min)
         logits, _ = self.readout_logits(phi, nm)
@@ -655,69 +677,80 @@ def main():
             print(f"  [ctrl0 {sp:15s}] acc={ev['node_acc']:.4f} f1={ev['path_f1']:.4f} ex={ev['path_exact']:.4f}")
         results["ctrl0_std_tf4"] = res_c
 
-    # ---------------- 2. GreensTropicalGeneral v2 (90s, physical edge sparsity ramp 0.005 -> 0.040) ----------------
-    print("\n================ 2. GREENS-TROPICAL CAVITY ENERGY v2 (90s, ZERO WEIGHT/DIR/DIST LABELS!) ================")
-    torch.manual_seed(42); torch.cuda.manual_seed_all(42)
-    model = GreensTropicalGeneral().to(device)
-    np_g = count_params(model)
-    opt_g = torch.optim.AdamW(model.parameters(), lr=2.5e-3, weight_decay=1e-2)
-    ld_b = DataLoader(splits["train"], batch_size=128, shuffle=True, collate_fn=collate_dijk_bipartite)
+    # ---------------- 2. GreensTropicalGeneral (Deterministic 2000-step 3-Seed Verification) ----------------
+    print("\n================ 2. GREENS-TROPICAL CAVITY (3 SEEDS x 2000 STEPS, ZERO WEIGHT/DIR/DIST LABELS!) ================")
+    seeds_out = {}
+    for seed in [42, 101, 202]:
+        print(f"\n--- Seed {seed} (2000 deterministic steps) ---")
+        torch.manual_seed(seed); torch.cuda.manual_seed_all(seed)
+        gen = torch.Generator().manual_seed(seed)
+        model = GreensTropicalGeneral().to(device)
+        np_g = count_params(model)
+        no_wd = [model.raw_alpha, model.ro_bias, model.raw_bind_scale, model.raw_null_thresh]
+        no_wd_ids = {id(p) for p in no_wd}
+        wd_params = [p for p in model.parameters() if id(p) not in no_wd_ids]
+        opt_g = torch.optim.AdamW([
+            {"params": wd_params, "weight_decay": 1e-2},
+            {"params": no_wd, "weight_decay": 0.0},
+        ], lr=2.5e-3)
+        ld_b = DataLoader(splits["train"], batch_size=128, shuffle=True, generator=gen, collate_fn=collate_dijk_bipartite)
 
-    sb = next(iter(ld_b))
-    l0, e0, _, esp0 = model.forward_train(sb, device, beta=2.0, n_steps=10)
-    y0 = sb["on_path"].to(device); m0 = y0 != -100
-    smoke = F.binary_cross_entropy_with_logits(l0[m0], y0[m0].float())
-    assert torch.isfinite(smoke).item()
-    print(f"[greens_dijk_v2] params={np_g:,} smoke_loss={smoke.item():.4f} init_ent={e0.item():.3f} init_edge_sp={esp0.item():.3f} budget=90s")
+        max_steps = 2000
+        t0 = time.perf_counter(); steps_g = 0; last_g = 0.0
+        model.train()
+        while steps_g < max_steps:
+            for b in ld_b:
+                if steps_g >= max_steps: break
+                steps_g += 1
+                frac = steps_g / max_steps
+                beta = 2.0 + 18.0 * frac
+                lr = 2.5e-3 * (steps_g / 120.0) if steps_g <= 120 else 2.5e-3 * (0.03 + 0.97 * 0.5 * (1.0 + math.cos(math.pi * frac)))
+                for pg in opt_g.param_groups: pg["lr"] = lr
+                opt_g.zero_grad(set_to_none=True)
+                use_sp_a = (steps_g <= 400)
+                logits, w_ent, a_l1, dead_u, adj_diff = model.forward_train(b, device, beta=beta, n_steps=10, use_softplus_alpha=use_sp_a)
+                y = b["on_path"].to(device); m = y != -100
+                bce = F.binary_cross_entropy_with_logits(logits[m], y[m].float())
+                ent_w = 0.20 * max(0.0, (steps_g - 250) / (max_steps - 250))
+                occ_w = 0.03 * math.sin(math.pi * (steps_g - 600) / 800.0) if 600 < steps_g <= 1400 else 0.0
+                adj_w = 2.0 * max(0.0, (steps_g - 800) / (max_steps - 800))
+                al1_w = 0.015 * max(0.0, 1.0 - steps_g / 900.0)
+                loss = bce + ent_w * w_ent - occ_w * dead_u + adj_w * adj_diff + al1_w * a_l1
+                loss.backward(); torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0); opt_g.step()
+                if steps_g == 400:
+                    # Continuous handoff from Phase-1 softplus to exact-zero ReLU (eliminates dead-ReLU!)
+                    with torch.no_grad():
+                        model.raw_alpha.copy_(F.softplus(model.raw_alpha.float() * 4.0) / 4.0)
+                last_g = bce.item()
+                if steps_g % 500 == 0:
+                    print(f"  [seed={seed} step={steps_g:4d} t={time.perf_counter()-t0:5.1f}s] bce={last_g:.5f} went={w_ent.item():.4f} b0={model.ro_bias.item():.2f}")
 
-    t0 = time.perf_counter(); steps_g = 0; last_g = smoke.item()
-    model.train()
-    while time.perf_counter() - t0 < 90.0:
-        for b in ld_b:
-            el = time.perf_counter() - t0
-            if el >= 90.0: break
-            steps_g += 1
-            frac = min(1.0, el / 90.0)
-            beta = 2.0 + 14.0 * frac
-            lr = 2.5e-3 * (steps_g / 120.0) if steps_g <= 120 else 2.5e-3 * (0.05 + 0.95 * 0.5 * (1.0 + math.cos(math.pi * frac)))
-            for pg in opt_g.param_groups: pg["lr"] = lr
-            opt_g.zero_grad(set_to_none=True)
-            logits, src_ent, a_l1, edge_sp = model.forward_train(b, device, beta=beta, n_steps=10)
-            y = b["on_path"].to(device); m = y != -100
-            bce = F.binary_cross_entropy_with_logits(logits[m], y[m].float())
-            loss = bce + (0.005 + 0.075 * frac) * src_ent + (0.005 + 0.035 * frac) * edge_sp + 0.005 * a_l1
-            loss.backward(); torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0); opt_g.step()
-            last_g = bce.item()
-            if steps_g % 250 == 0:
-                print(f"  [greens_dijk_v2] step={steps_g} t={el:.1f}s beta={beta:.2f} bce={last_g:.5f} ent={src_ent.item():.4f} edge_sp={edge_sp.item():.3f} b0={model.ro_bias.item():.2f}")
+        elapsed = round(time.perf_counter() - t0, 1)
+        res_s = {"params": np_g, "steps": steps_g, "train_time_s": elapsed, "final_bce": round(last_g, 6), "evals": {}}
+        t_list = [4, 8, 16, 32, 64] if seed == 42 else [32, 64]
+        for mode, hard in [("soft_beta20", False), ("hard_min", True)]:
+            res_s["evals"][mode] = {}
+            for ts in t_list:
+                res_s["evals"][mode][f"T={ts}"] = {}
+                row = []
+                for sp in ("val_id", "ood_depth", "ood_extreme_ent"):
+                    bs = 32 if sp == "ood_extreme_ent" else 64
+                    ev = eval_model(lambda b, ts=ts, hard=hard: model(b, device, n_steps=ts, beta=20.0, hard_min=hard), splits[sp], collate_dijk_bipartite, batch_size=bs)
+                    res_s["evals"][mode][f"T={ts}"][sp] = ev
+                    row.append(f"{sp}(ex={ev['path_exact']:.4f} f1={ev['path_f1']:.4f})")
+                print(f"  [seed={seed} {mode:11s} T={ts:2d}] " + " | ".join(row))
 
-    print(f"Finished {steps_g} steps in {time.perf_counter()-t0:.1f}s (final_bce={last_g:.5f})")
+        aud_ood = audit_dijkstra_physics(model, splits["ood_depth"], device)
+        aud_ext = audit_dijkstra_physics(model, splits["ood_extreme_ent"], device)
+        res_s["physics_audit_ood_depth"] = aud_ood
+        res_s["physics_audit_ood_extreme_ent"] = aud_ext
+        print(f"  [seed={seed} audit] metric={json.dumps(aud_ood['discovered_metric'])} "
+              f"r_ood=({aud_ood['best_dFwd_abs_corr']},{aud_ood['best_dBwd_abs_corr']}) "
+              f"r_ext=({aud_ext['best_dFwd_abs_corr']},{aud_ext['best_dBwd_abs_corr']})")
+        seeds_out[str(seed)] = res_s
 
-    res_g = {"params": np_g, "steps": steps_g, "final_bce": round(last_g, 6), "evals": {}}
-    for mode, hard in [("soft_beta16", False), ("hard_min", True)]:
-        res_g["evals"][mode] = {}
-        print(f"\n--- Eval mode: {mode} ---")
-        for ts in [4, 8, 16, 32, 64]:
-            res_g["evals"][mode][f"T={ts}"] = {}
-            row = []
-            for sp in ("val_id", "ood_depth", "ood_extreme_ent"):
-                bs = 32 if sp == "ood_extreme_ent" else 64
-                ev = eval_model(lambda b, ts=ts, hard=hard: model(b, device, n_steps=ts, beta=16.0, hard_min=hard), splits[sp], collate_dijk_bipartite, batch_size=bs)
-                res_g["evals"][mode][f"T={ts}"][sp] = ev
-                row.append(f"{sp}(ex={ev['path_exact']:.4f} f1={ev['path_f1']:.4f})")
-            print(f"  [{mode} T={ts:2d}] " + " | ".join(row))
-
-    aud_ood = audit_dijkstra_physics(model, splits["ood_depth"], device)
-    aud_ext = audit_dijkstra_physics(model, splits["ood_extreme_ent"], device)
-    res_g["physics_audit_ood_depth"] = aud_ood
-    res_g["physics_audit_ood_extreme_ent"] = aud_ext
-    print("\n[Dijkstra Physical Discovery Audit on OOD-Depth]")
-    print("  Discovered directed metric:", json.dumps(aud_ood["discovered_metric"]))
-    print(f"  best |r(phi, d_fwd)| = {aud_ood['best_dFwd_abs_corr']:.4f} (ch {aud_ood['best_dFwd_channel']}) | best |r(phi, d_bwd)| = {aud_ood['best_dBwd_abs_corr']:.4f} (ch {aud_ood['best_dBwd_channel']})")
-    print("[Dijkstra Physical Discovery Audit on OOD-Extreme-Unseen-Entities (N=28..38, UNSEEN IDs 24..63)]")
-    print(f"  best |r(phi, d_fwd)| = {aud_ext['best_dFwd_abs_corr']:.4f} (ch {aud_ext['best_dFwd_channel']}) | best |r(phi, d_bwd)| = {aud_ext['best_dBwd_abs_corr']:.4f} (ch {aud_ext['best_dBwd_channel']})")
-
-    results["greens_tropical"] = res_g
+    results["greens_tropical"] = seeds_out["42"]
+    results["greens_tropical_multiseed"] = seeds_out
     out_path = os.path.join(os.path.dirname(__file__), "results", "stage5b_directed_dijkstra.json")
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(results, f, indent=2)
