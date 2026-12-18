@@ -136,7 +136,7 @@
 ## Stage 4: Final Surgical Bolts (Lyapunov Dynamics & Frozen Semantic LLM + 0-BPTT Energy)
 
 ### Bolt #1 & #1b: Lyapunov-Stable Latent Cavity on `Cyclic-ShortestPath-Seq` (`ID L=3.98 -> OOD L=8.58`, 90s)
-- **Files:** [stage4_bolt1_lyapunov_latent.py](stage4_bolt1_lyapunov_latent.py), [stage4_bolt1_lyapunov.json](results/stage4_bolt1_lyapunov.json), [stage4_bolt1b_scale_equiv.json](results/stage4_bolt1b_scale_equiv.json).
+- **Files:** [stage4_bolt1_lyapunov_latent.py](stage4_bolt1_lyapunov_latent.py), [stage4_bolt1_lyapunov.json](results/stage4_bolt1_lyapunov.json) *(archived `v1` log prior to updating `stage4_bolt1_lyapunov_latent.py` in-place to `v1b`; both superseded by Stage 5 `GreensTropicalCavity`)*, [stage4_bolt1b_scale_equiv.json](results/stage4_bolt1b_scale_equiv.json).
 
 | Model | Params | Steps (90s) | ID best (`acc / F1 / exact`) | ID at `T=64` | OOD `L=8.58` (`acc / F1 / exact`) | Stability `T=16..64` | Verdict |
 |---|---:|---:|---|---|---|---|---|
@@ -151,7 +151,10 @@
 
 ### Bolt #2 & #2b: Frozen Semantic LLM (`Qwen2.5`) + Ultra-Compact 0-BPTT Factor-Graph Energy on Unseen English Antonyms
 - **Files:** [stage4_bolt2_qwen_cavity.py](stage4_bolt2_qwen_cavity.py), [stage4_bolt2_qwen_unseen_prose.json](results/stage4_bolt2_qwen_unseen_prose.json), [stage4_bolt2b_qwen3b_fixed.py](stage4_bolt2b_qwen3b_fixed.py), [stage4_bolt2b_qwen3b_unseen_prose.json](results/stage4_bolt2b_qwen3b_unseen_prose.json).
-- **Strict Protocol:** 100% **FROZEN** `Qwen2.5-Instruct`, 100% raw unmodified English sentences (original names), ZERO unseen words (`ally`, `rival`, `enemies`, `partners`, `badge`, `squad`, `untrue`) in prompts, **ZERO sentence-level labels** (head trained in `5.7-10.0s` strictly from episode-level `node_labels` via 0-BPTT Pseudolikelihood).
+- **Strict Protocol & Methodological Caveats:** 100% **FROZEN** `Qwen2.5-Instruct`, 100% raw unmodified English sentences (original names), ZERO unseen words (`ally`, `rival`, `enemies`, `partners`, `badge`, `squad`, `untrue`) in prompts, **ZERO sentence-level labels** (linear head trained strictly from episode-level `node_labels` via 0-BPTT Pseudolikelihood).
+  - **Full wall-clock timing (`Bolt #2b`):** `137.3s` one-time frozen `Qwen2.5-3B-Instruct` encoding of `17,745` unique `(arity, raw_sentence)` pairs + `10.0s` linear head training = **`147.3s` total** (not just `10s`).
+  - **Entity binding note:** `M[c, i]` in Bolt #2/#2b uses exact token string-matching against each episode's input query entity list `ep.names` (unlike `TestA-Scratch` and `TestA-MB-Cavity`, which use differentiable tied-cosine binding).
+  - **Confounders & open baselines:** Bolt #2b changed 3 factors together vs Bolt #2 v1 (`1.5B -> 3B`, arity-matched prompt, and `w_unary`/centering fix); a direct `Qwen2.5-3B-Instruct` zero-shot CoT/NLI baseline on `ProseRel-OOD` remains open for future comparison.
 
 | Model | Trainable Params | `val_id` (`sat / det / unk / ex`) | `ood_depth_seen` ~250w (`sat / det / unk / ex`) | `ood_unseen_lex` `ally/rival/enemies` (`edge / anc / sat / ex`) | `multi_sol_unseen` 0-anchor unseen (`edge / ms_ex / ms_edge`) |
 |---|---:|---|---|---|---|
@@ -198,17 +201,16 @@ Directly solved Stage-4 Bolt #1's open wall (`0.0%` OOD exact on cyclic shortest
 | `TestB-ObsOnly` (0-BPTT) | 1.29M | `15.3%` | `0.0%` | n/a | n/a | CRAM wall |
 | `Bolt #1` (`LyapunovLatentCavity`) | 856K | `85.0%` | `0.0%` | n/a | n/a | ID only |
 | **`GreensTropicalCavity` (90s, seed 42)** | **743K** | **`100.00%` (`1500/1500`)** | **`100.00%` (`1500/1500`, soft & hard!)** | n/a | **`1.0000 / 1.0000`** (`sum(alpha_S)=sum(alpha_G)=1.9267`!) | **`🟢 ПРОРЫВ ПОДТВЕРЖДЁН`** |
-| **`GreensTropicalCavity` (3 seeds `42/101/202`, 55s)** | **751K** | **`100.0 / 100.0 / 100.0%`** | `soft`: `55.3 / 100.0 / 0.4%` | **`hard_min T=32`: `100.0 / 100.0 / 100.0%` (`900/900`!!)** | **`1.0000 / 1.0000` (all 3 seeds!)** | **`🟢 3/3 SEEDS 100% EXACT`** |
+| **`GreensTropicalCavity` (3 seeds `42/101/202`, 1200 deterministic steps, ~75s each)** | **751K** | **`100.0 / 100.0 / 100.0%`** (soft & hard) | **`hard`: `100.0 / 100.0 / 100.0%`** (`3000/3000`); `soft`: `100.0 / 56.6 / 61.5%` | **`hard T=32..64`: `100.0 / 100.0 / 100.0%` (`900/900`!!)**; `soft`: `100.0 / 0.0 / 0.0%` | **`1.0000 / 1.0000` (all 3 seeds!)** | **`🟢 3/3 SEEDS 100% EXACT`** |
 
-- **Key Physical Insight (`soft` vs `hard_min`):** Training at annealed finite $\beta: 2 \to 16$ prevents dead-max gradient starvation, while evaluating at the zero-temperature Tropical limit (`hard_min`, $\beta \to \infty$) eliminates finite-temperature Boltzmann degree-entropy drift over 17+ hops, giving **`100.00%` (`900/900` across all 3 independent seeds)** on **4.5x deeper 39-node cyclic graphs with 100% unseen entity token IDs `24..63`**!
+- **Key Physical Insight (`soft` vs `hard_min`):** Training at annealed finite $\beta: 2 \to 16$ (with deterministic step-based schedule + delayed entropy warmup after step 150) prevents dead-max gradient starvation and wall-clock jitter, while evaluating at the zero-temperature Tropical limit (`hard_min`, $\beta \to \infty$) eliminates finite-temperature Boltzmann degree-entropy drift over 17+ hops, giving **`100.00%` across ALL 3 independent seeds on EVERY split (`3,000/3,000` `val_id`, `3,000/3,000` `ood_depth`, and `900/900` `ood_extreme_ent` with 4.5x depth and 100% unseen entity IDs `24..63`; `T=16: 32.3% -> T=32..64: 100.0%`!)**.
 
 ### 5B. Adversarial Stress-Test: Leak-Free Directed Weighted Cyclic Dijkstra (`W1=1, W2=2, W4=4` + Reverse Traps + `S-[NOISE]->G`)
 - **Files:** [stage5b_directed_dijkstra.py](stage5b_directed_dijkstra.py), [stage5b_directed_dijkstra.json](results/stage5b_directed_dijkstra.json).
 - **Anti-Cheat Audit:** Directed unweighted BFS exact = `0.00%`, Undirected weighted Dijkstra exact = `0.00%`, 0-hop local edge probe OOD exact = `1.3%`.
-- **Results (honest partial signal + optimization boundary):**
-  - `Ctrl-0` (`StdTF 4L`, 90s): `val_id = 61.8%`, `ood_depth = 0.9%`, `ood_extreme_ent = 0.0%` (`F1 = 0.25%`).
-  - `GreensTropicalGeneral v2` (`edge_sp = 0.04, w_min = 0.25`, 90s):
-    - **Autonomously discovered strict directedness** (`W1: 0.25 vs 507.4`, `W2: 0.864 vs 385.7`, `W4: 2.308 vs 177.7` — 1000x directed asymmetry!), **blocked `NOISE` in BOTH directions (`559.6 / 113.2`)**, **correctly ordered unknown weights `W1 < W2 < W4`**, reached **`|r(phi_12, d_fwd)| = 0.9627` (OOD-depth) and `0.9666` (30-node 100% unseen entity IDs!)**, and beat `Ctrl-0` **`8x` on `ood_depth` (`7.2%` vs `0.9%` exact, monotonic `T=4..16..64`)**.
-    - **Honest limit (`🟡`):** Did NOT yet converge to exact `1 : 2 : 4` ratios (`1 : 3.46 : 9.23` due to `w_min=0.25` floor + `edge_sp=0.04` barrier bias on rarer `W4`), and weakening `edge_sp` to `0.005` (`v3`, saved in JSON) triggered a sharp `NULL`-slot collapse saddle (`ent=0.000`, `0.0%`) because open `S -[NOISE]-> G` + `G -> S` collapse graph diameter to 1 at initialization. Stopping Stage-5B per Stop-Crank with this exact optimization boundary documented.
+- **Committed Run Results (`results/stage5b_directed_dijkstra.json` — exact verbatim match!):**
+  - `Ctrl-0` (`StdTF 4L`, 90s): `val_id = 61.8%`, `ood_depth = 0.9%` (`F1 = 64.1%`), `ood_extreme_ent = 0.0%` (`F1 = 0.25%`).
+  - `GreensTropicalGeneral` (`751K`, 90s, `1,287` steps): `val_id` `soft=14.2% / hard=13.2%` (`F1 = 78.1% / 77.1%`), `ood_depth = 0.0%` (`F1 = 56.3% / 55.2%`), `ood_extreme_ent = 0.0%` (`F1 = 44.4% / 40.6%`), `|r(d_fwd)| = 0.4007 / 0.3474`, `|r(d_bwd)| = 0.3065 / 0.3168`. Learned metric blocked reverse edges on `W1/W4/NOISE` (`626.4 / 672.4 / 660.0` vs `0.25`), but failed to close `NOISE` in the active direction (`rev_mean = 0.25`) or separate `W1/W2/W4` (`ratio = 1.0`).
+  - **Honest Verdict (`🔴/🟡 НЕУСТОЙЧИВАЯ ОПТИМИЗАЦИЯ`):** Under the current single-phase wall-clock training, Stage-5B is severely sensitive to init/schedule jitter when `S -[NOISE]-> G` and `G -> S` collapse graph diameter to `1` at step 0 (an earlier unarchived 90s run of the same `v2` code hit `7.2%` OOD exact / `|r|=0.967` / blocked `NOISE`, whereas this clean re-run stalled at `0.0%` OOD / `|r|=0.401`). Fixing this initialization saddle (e.g., deterministic step-based two-phase metric warmup) remains a clean, well-defined open problem.
 
 

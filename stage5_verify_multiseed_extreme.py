@@ -132,59 +132,75 @@ def main():
         f"avg_sp_len={sum(e.sp_len for e in ood_ext.episodes)/len(ood_ext):.2f} (4.5x train!)"
     )
 
-    ld = DataLoader(train_ds, batch_size=128, shuffle=True, collate_fn=s3b.collate_sp_bipartite)
-    results = {"seeds": {}}
+    results = {"max_steps": 1200, "seeds": {}}
 
     for seed in [42, 101, 202]:
-        print(f"\n================ SEED {seed} (55s budget, vocab=71, train ONLY on IDs 0..23!) ================")
+        print(f"\n================ SEED {seed} (1200 deterministic steps, vocab=71, train ONLY on IDs 0..23!) ================")
         torch.manual_seed(seed); torch.cuda.manual_seed_all(seed)
+        gen = torch.Generator().manual_seed(seed)
+        ld = DataLoader(train_ds, batch_size=128, shuffle=True, generator=gen, collate_fn=s3b.collate_sp_bipartite)
         model = GreensTropicalCavity(vocab_size=EXT_VOCAB_SIZE).to(device)
         opt = torch.optim.AdamW(model.parameters(), lr=2.5e-3, weight_decay=1e-2)
 
-        t0 = time.perf_counter(); steps = 0; last_l = 0.0
+        t0 = time.perf_counter(); steps = 0; last_l = 0.0; max_steps = 1200
         model.train()
-        while time.perf_counter() - t0 < 55.0:
+        while steps < max_steps:
             for b in ld:
-                el = time.perf_counter() - t0
-                if el >= 55.0: break
+                if steps >= max_steps: break
                 steps += 1
-                frac = min(1.0, el / 55.0)
+                frac = steps / max_steps
                 beta = 2.0 + 14.0 * frac
-                lr = 2.5e-3 * (steps / 100.0) if steps <= 100 else 2.5e-3 * (0.05 + 0.95 * 0.5 * (1.0 + math.cos(math.pi * frac)))
+                lr = 2.5e-3 * (steps / 120.0) if steps <= 120 else 2.5e-3 * (0.05 + 0.95 * 0.5 * (1.0 + math.cos(math.pi * frac)))
                 for pg in opt.param_groups: pg["lr"] = lr
                 opt.zero_grad(set_to_none=True)
                 logits, src_ent, a_l1 = model.forward_train(b, device, beta=beta, n_steps=10)
                 y = b["on_path"].to(device); m = y != -100
                 bce = F.binary_cross_entropy_with_logits(logits[m], y[m].float())
-                loss = bce + (0.02 + 0.08 * frac) * src_ent + 0.005 * a_l1
+                # Delayed entropy ramp after step 150 so BCE breaks START/GOAL symmetry first!
+                ent_frac = max(0.0, (steps - 150) / (max_steps - 150))
+                loss = bce + (0.08 * ent_frac) * src_ent + 0.005 * a_l1
                 loss.backward(); torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0); opt.step()
                 last_l = bce.item()
+        elapsed_s = round(time.perf_counter() - t0, 1)
 
-        ev_id = eval_greens(model, val_id, device, n_steps=16, beta=16.0, hard_min=False)
-        ev_ood = eval_greens(model, ood_depth, device, n_steps=24, beta=16.0, hard_min=False)
+        ev_id_s = eval_greens(model, val_id, device, n_steps=16, beta=16.0, hard_min=False)
+        ev_id_h = eval_greens(model, val_id, device, n_steps=16, beta=16.0, hard_min=True)
+        ev_ood_s = eval_greens(model, ood_depth, device, n_steps=24, beta=16.0, hard_min=False)
+        ev_ood_h = eval_greens(model, ood_depth, device, n_steps=24, beta=16.0, hard_min=True)
         ev_ext_s16 = eval_extreme(model, ood_ext, device, n_steps=16, hard_min=False)
         ev_ext_s32 = eval_extreme(model, ood_ext, device, n_steps=32, hard_min=False)
         ev_ext_s64 = eval_extreme(model, ood_ext, device, n_steps=64, hard_min=False)
+        ev_ext_h16 = eval_extreme(model, ood_ext, device, n_steps=16, hard_min=True)
         ev_ext_h32 = eval_extreme(model, ood_ext, device, n_steps=32, hard_min=True)
+        ev_ext_h64 = eval_extreme(model, ood_ext, device, n_steps=64, hard_min=True)
         aud = audit_discovered_fields(model, ood_depth, device, n_steps=24, hard_min=True)
 
-        print(f"  [seed={seed}] steps={steps} bce={last_l:.5f} | ID ex={ev_id['path_exact']:.4f} | OOD(L=8.6) ex={ev_ood['path_exact']:.4f}")
         print(
-            f"  [seed={seed} EXTREME OOD L=18.5, N=38, 100% UNSEEN IDs 24..63] "
+            f"  [seed={seed}] steps={steps} bce={last_l:.5f} | "
+            f"ID(soft={ev_id_s['path_exact']:.4f}, hard={ev_id_h['path_exact']:.4f}) | "
+            f"OOD_L8.6(soft={ev_ood_s['path_exact']:.4f}, hard={ev_ood_h['path_exact']:.4f})"
+        )
+        print(
+            f"  [seed={seed} EXTREME OOD L=17.2, N=39.2, 100% UNSEEN IDs 24..63] "
             f"soft(T=16:{ev_ext_s16['path_exact']:.4f} -> T=32:{ev_ext_s32['path_exact']:.4f} -> T=64:{ev_ext_s64['path_exact']:.4f}) | "
-            f"hard(T=32:{ev_ext_h32['path_exact']:.4f})"
+            f"hard(T=16:{ev_ext_h16['path_exact']:.4f} -> T=32:{ev_ext_h32['path_exact']:.4f} -> T=64:{ev_ext_h64['path_exact']:.4f})"
         )
         print(f"  [seed={seed} Audit] |r(dS)|={aud['best_dS_abs_corr']:.4f} | |r(dG)|={aud['best_dG_abs_corr']:.4f}")
 
         results["seeds"][str(seed)] = {
             "steps": steps,
+            "train_time_s": elapsed_s,
             "final_bce": round(last_l, 6),
-            "val_id_T16": ev_id,
-            "ood_depth_T24": ev_ood,
+            "val_id_soft_T16": ev_id_s,
+            "val_id_hard_T16": ev_id_h,
+            "ood_depth_soft_T24": ev_ood_s,
+            "ood_depth_hard_T24": ev_ood_h,
             "ood_extreme_unseen_soft_T16": ev_ext_s16,
             "ood_extreme_unseen_soft_T32": ev_ext_s32,
             "ood_extreme_unseen_soft_T64": ev_ext_s64,
+            "ood_extreme_unseen_hard_T16": ev_ext_h16,
             "ood_extreme_unseen_hard_T32": ev_ext_h32,
+            "ood_extreme_unseen_hard_T64": ev_ext_h64,
             "audit_ood": {"best_dS_abs_corr": aud["best_dS_abs_corr"], "best_dG_abs_corr": aud["best_dG_abs_corr"]},
         }
 

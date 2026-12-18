@@ -397,13 +397,12 @@ class GreensTropicalGeneral(nn.Module):
         nn.init.zeros_(self.src_net[-1].bias)
         self.src_null_logit = nn.Parameter(torch.zeros(k_pot))
 
-        # Unbounded positive directed edge cost: `1.0 + softplus(cost) + TAU * softplus(-z_open)`
-        # w_min = 1.0 ensures beta*w >= 16.0 (exact sharp Tropical min!) without floor blur!
+        # Unbounded positive directed edge cost: `0.25 + softplus(cost) + TAU * softplus(-z_open)`
         self.metric_net = nn.Sequential(nn.Linear(2 * d_fac, d_fac), nn.SiLU(), nn.Linear(d_fac, 2))
         nn.init.normal_(self.metric_net[-1].weight, std=0.05)
         with torch.no_grad():
-            self.metric_net[-1].bias[0] = 0.5   # init active cost ~ 1.97
-            self.metric_net[-1].bias[1] = 2.5   # init open gate ~ 0.92
+            self.metric_net[-1].bias[0] = 1.0   # init active cost ~ 1.56
+            self.metric_net[-1].bias[1] = 2.0   # init open gate ~ 0.88
 
         self.raw_alpha = nn.Parameter(torch.linspace(-1.2, -0.4, k_pot))
         self.ro_bias = nn.Parameter(torch.tensor(1.5))
@@ -447,7 +446,7 @@ class GreensTropicalGeneral(nn.Module):
         hf_dst = hf.unsqueeze(3).expand(B, C, Ls, Ls, self.d_fac)
         hf_src = hf.unsqueeze(2).expand(B, C, Ls, Ls, self.d_fac)
         m_out = self.metric_net(torch.cat([hf_src, hf_dst], dim=-1)).float()
-        w_fwd = ((1.0 + F.softplus(m_out[..., 0])) + TAU_BARRIER * F.softplus(-m_out[..., 1])).clamp(max=M_INF)
+        w_fwd = ((0.25 + F.softplus(m_out[..., 0])) + TAU_BARRIER * F.softplus(-m_out[..., 1])).clamp(max=M_INF)
         w_bwd = w_fwd.transpose(2, 3)
 
         Kh = self.k_pot // 2
@@ -656,7 +655,7 @@ def main():
             print(f"  [ctrl0 {sp:15s}] acc={ev['node_acc']:.4f} f1={ev['path_f1']:.4f} ex={ev['path_exact']:.4f}")
         results["ctrl0_std_tf4"] = res_c
 
-    # ---------------- 2. GreensTropicalGeneral v2 (90s, with physical edge sparsity!) ----------------
+    # ---------------- 2. GreensTropicalGeneral v2 (90s, physical edge sparsity ramp 0.005 -> 0.040) ----------------
     print("\n================ 2. GREENS-TROPICAL CAVITY ENERGY v2 (90s, ZERO WEIGHT/DIR/DIST LABELS!) ================")
     torch.manual_seed(42); torch.cuda.manual_seed_all(42)
     model = GreensTropicalGeneral().to(device)
@@ -673,12 +672,12 @@ def main():
 
     t0 = time.perf_counter(); steps_g = 0; last_g = smoke.item()
     model.train()
-    while time.perf_counter() - t0 < 120.0:
+    while time.perf_counter() - t0 < 90.0:
         for b in ld_b:
             el = time.perf_counter() - t0
-            if el >= 120.0: break
+            if el >= 90.0: break
             steps_g += 1
-            frac = min(1.0, el / 120.0)
+            frac = min(1.0, el / 90.0)
             beta = 2.0 + 14.0 * frac
             lr = 2.5e-3 * (steps_g / 120.0) if steps_g <= 120 else 2.5e-3 * (0.05 + 0.95 * 0.5 * (1.0 + math.cos(math.pi * frac)))
             for pg in opt_g.param_groups: pg["lr"] = lr
@@ -686,11 +685,11 @@ def main():
             logits, src_ent, a_l1, edge_sp = model.forward_train(b, device, beta=beta, n_steps=10)
             y = b["on_path"].to(device); m = y != -100
             bce = F.binary_cross_entropy_with_logits(logits[m], y[m].float())
-            loss = bce + (0.01 + 0.06 * frac) * src_ent + 0.005 * edge_sp + 0.003 * a_l1
+            loss = bce + (0.005 + 0.075 * frac) * src_ent + (0.005 + 0.035 * frac) * edge_sp + 0.005 * a_l1
             loss.backward(); torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0); opt_g.step()
             last_g = bce.item()
-            if steps_g % 300 == 0:
-                print(f"  [greens_dijk_v3] step={steps_g} t={el:.1f}s beta={beta:.2f} bce={last_g:.5f} ent={src_ent.item():.4f} edge_sp={edge_sp.item():.3f} b0={model.ro_bias.item():.2f}")
+            if steps_g % 250 == 0:
+                print(f"  [greens_dijk_v2] step={steps_g} t={el:.1f}s beta={beta:.2f} bce={last_g:.5f} ent={src_ent.item():.4f} edge_sp={edge_sp.item():.3f} b0={model.ro_bias.item():.2f}")
 
     print(f"Finished {steps_g} steps in {time.perf_counter()-t0:.1f}s (final_bce={last_g:.5f})")
 

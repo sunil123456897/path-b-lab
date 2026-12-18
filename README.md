@@ -21,26 +21,33 @@ Full experiment ledger and every metric: [hypotheses.md](hypotheses.md) and [`re
 ### Stage 3 & 4: Hidden Fields (Bolt #1) & Zero-Shot Unseen Antonyms (Bolt #2b)
 - **Bolt #1 (`Cyclic-ShortestPath-Seq`, ZERO distance labels, `ID L=3.98 -> OOD L=8.58`):**
   - `StandardTransformer 4L`: `3.2%` ID exact / `0.0%` OOD exact.
-  - `LyapunovLatentCavity` (`856K`, monotone tropical + contractive diffusion): **`85.0%` ID exact** (`26.5x` Transformer, `84.0%` stable at `T=64` with zero oscillation), while autonomous OOD-diameter exactness (`0.0%`) remains an open research problem.
-- **Bolt #2b (100% Frozen `Qwen2.5-3B-Instruct` + `4,130`-param Linear 0-BPTT Energy, 10s training, ZERO sentence labels):**
+  - `LyapunovLatentCavity` (`856K`, archived `v1` log `stage4_bolt1_lyapunov.json`; script updated in-place to `v1b` `stage4_bolt1b_scale_equiv.json`, both superseded by Stage 5): `85.0%` ID exact (`26.5x` Transformer, `84.0%` stable at `T=64`), `0.0%` OOD exact.
+- **Bolt #2b (100% Frozen `Qwen2.5-3B-Instruct` + `4,130`-param Linear 0-BPTT Energy; `137.3s` frozen encoding + `10.0s` head training = `147.3s` total, ZERO sentence labels; uses exact query-name string match `M[c, i]` against input `ep.names`):**
   - `val_id`: **`98.4%`** exact (`sat 99.0%`, `unk 96.2%`).
   - `ood_depth_seen` (~250w deep cycles): **`94.8%`** exact (`T=32: 85.7% -> T=64: 94.8%`, `+9.1 pp` test-time scaling; vs `0.0%` for `ModernBERT`).
   - `multi_sol_unseen` (100% unseen English antonyms `ally/rival/enemies/partners/supports/opposes`, 0 anchors): **`90.0%`** full-graph exact (`97.7%` unseen edge sign, `98.2%` edge consistency; vs `0.0%-0.25%` before).
-  - `ood_unseen_lex` (unseen antonyms + unseen anchors + `N=11..15` deep cycles): `97.5%` unseen edge sign, `77.2%` unseen anchor sign, **`27.1%`** full-episode exact (`0.0%` before).
+  - `ood_unseen_lex` (unseen antonyms + unseen anchors + `N=11..15` deep cycles): `97.5%` unseen edge sign, `77.2%` unseen anchor sign, **`27.1%`** full-episode exact (`0.0%` before). *(Note: Bolt #2b changed 3 factors vs Bolt #2 v1; direct Qwen3B CoT/NLI baseline remains open.)*
 
 ### Stage 5: Pure Path-B Breakthrough — Autonomous OOD Hidden Fields (`GreensTropicalCavity`, ZERO LLM!)
 - **`Cyclic-ShortestPath-Seq` (ZERO LLM, ZERO parser, ZERO distance labels, ZERO hardcoded `START`/`GOAL`/`LINK`):**
   - `StandardTransformer 4L` / `LoopedTransformer`: `3.2%` ID exact -> `0.0%` OOD exact.
   - **`GreensTropicalCavity` (`743K`, alpha-equivariant `[VAR]` abstraction + Green's-function point-source softmax + shared directed/transpose metric + scalar energy functional):**
-    - **`val_id` (`L=3.98`):** **`100.00%`** (`1,500/1,500`).
-    - **`ood_depth` (`L=8.58`, `T=12..64`):** **`100.00%`** (`1,500/1,500`, zero oscillation, `T=4: 0% -> T=8: 50.3% -> T=12..64: 100.0%`).
-    - **3-Seed + Extreme OOD (`L=17.22`, `N=39.2`, 4.5x deeper, 100% UNSEEN entity IDs `24..63`):** **`100.00%` (`900/900` across ALL 3 independent seeds `42, 101, 202`!)** at the zero-temperature Tropical limit (`hard_min T=32`), autonomously discovering exact Bellman-Ford potentials **`|r(phi, d_S)| = 1.0000`** and **`|r(phi, d_G)| = 1.0000`** on every seed!
-- **Adversarial Stress-Test (`Stage-5B`: Leak-Free Directed Weighted Cyclic Dijkstra `W1=1, W2=2, W4=4` + reverse traps + `S-[NOISE]->G`):**
-  - `v2` autonomously discovered 1000x directed asymmetry (`0.25 vs 507.4`), blocked `NOISE` in both directions (`559.6 / 113.2`), ordered `W1 < W2 < W4`, hit `|r(phi, d_fwd)| = 0.9666` on unseen entities, and beat `StdTF 4L` `8x` on `ood_depth` (`7.2%` vs `0.9%`), while exposing an open `NULL`-slot collapse saddle (`v3`) when `S-[NOISE]->G` shorts diameter to 1 at step 0.
+    - Single 90s run (`stage5_greens_tropical_sp.json`): **`100.00%`** (`1,500/1,500`) on `val_id` (`T=8..64`) AND **`100.00%`** (`1,500/1,500`) on `ood_depth` (`L=8.58`, `T=12..64`, both `soft_beta16` and `hard_min`).
+    - **Deterministic 1,200-step 3-Seed Verification (`42 / 101 / 202`, `stage5_multiseed_extreme_unseen.json`):**
+      - `hard_min` (zero-temperature Tropical limit): **`100.0 / 100.0 / 100.0%`** on `val_id` (`3,000/3,000`), **`100.0 / 100.0 / 100.0%`** on `ood_depth` (`L=8.58`, `3,000/3,000`), and **`100.0 / 100.0 / 100.0%`** (`900/900`, `T=16: 32.3% -> T=32..64: 100.0%`) on **Extreme OOD (`L=17.22`, `N=39.2`, 4.5x deeper, 100% UNSEEN entity IDs `24..63`)**, with **`|r(phi, d_S)| = 1.0000`** and **`|r(phi, d_G)| = 1.0000`** on all 3 seeds!
+      - `soft_beta16`: `val_id` `100.0 / 100.0 / 100.0%`, `ood_depth` `100.0 / 56.6 / 61.5%`, `ood_extreme_ent` `100.0 / 0.0 / 0.0%` (showing finite-temperature Boltzmann entropy drift vs exact `hard_min`).
+- **Adversarial Stress-Test (`Stage-5B`: Leak-Free Directed Weighted Cyclic Dijkstra `W1=1, W2=2, W4=4` + reverse traps + `S-[NOISE]->G`, `stage5b_directed_dijkstra.json`):**
+  - Open optimization instability: committed re-run stalled at `val_id 14.2% / 13.2%`, `ood_depth 0.0%` (`F1 56.3% / 55.2%`), `|r(d_fwd)| = 0.401` (`Ctrl-0`: `val_id 61.8%`, `ood_depth 0.9%`, `ood_extreme_ent 0.0%`), exposing strong sensitivity to initialization when `S-[NOISE]->G` shorts graph diameter to 1 at step 0.
 
-## Reproducing Experiments
+## Testing & Reproducing Experiments
 
-Requires Python 3.10+, PyTorch with CUDA, and `transformers` (plus locally cached `answerdotai/ModernBERT-base`, `Qwen/Qwen2.5-1.5B-Instruct`, `Qwen/Qwen2.5-3B-Instruct` for Stages 3-4).
+Install dependencies (`pip install -r requirements.txt`) and run the fast CPU mathematical-invariant & anti-cheat test suite:
+
+```bash
+pytest -q tests/test_invariants.py
+```
+
+Full GPU experiments require PyTorch with CUDA and `transformers` (plus locally cached `answerdotai/ModernBERT-base`, `Qwen/Qwen2.5-1.5B-Instruct`, `Qwen/Qwen2.5-3B-Instruct` for Stages 3-4):
 
 ```bash
 # Stage 1: Full 7-branch elimination

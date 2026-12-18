@@ -1,34 +1,56 @@
 {
+  "max_steps": 1200,
   "seeds": {
     "42": {
-      "steps": 773,
-      "final_bce": 0.0437,
-      "val_id_T16": {
+      "steps": 1200,
+      "train_time_s": 75.8,
+      "final_bce": 0.029156,
+      "val_id_soft_T16": {
         "node_acc": 1.0,
         "path_f1": 1.0,
         "path_exact": 1.0
       },
-      "ood_depth_T24": {
-        "node_acc": 0.8164395800759437,
-        "path_f1": 0.7271761503220238,
-        "path_exact": 0.553
+      "val_id_hard_T16": {
+        "node_acc": 1.0,
+        "path_f1": 1.0,
+        "path_exact": 1.0
+      },
+      "ood_depth_soft_T24": {
+        "node_acc": 1.0,
+        "path_f1": 1.0,
+        "path_exact": 1.0
+      },
+      "ood_depth_hard_T24": {
+        "node_acc": 1.0,
+        "path_f1": 1.0,
+        "path_exact": 1.0
       },
       "ood_extreme_unseen_soft_T16": {
-        "node_acc": 0.5664115646258503,
-        "path_f1": 0.12583576204354535,
-        "path_exact": 0.0
+        "node_acc": 0.9377551020408164,
+        "path_f1": 0.928235294117647,
+        "path_exact": 0.3233333333333333
       },
       "ood_extreme_unseen_soft_T32": {
-        "node_acc": 0.5666666666666667,
-        "path_f1": 0.12679917751884853,
-        "path_exact": 0.0
+        "node_acc": 1.0,
+        "path_f1": 1.0,
+        "path_exact": 1.0
       },
       "ood_extreme_unseen_soft_T64": {
-        "node_acc": 0.5666666666666667,
-        "path_f1": 0.12679917751884853,
-        "path_exact": 0.0
+        "node_acc": 1.0,
+        "path_f1": 1.0,
+        "path_exact": 1.0
+      },
+      "ood_extreme_unseen_hard_T16": {
+        "node_acc": 0.9377551020408164,
+        "path_f1": 0.928235294117647,
+        "path_exact": 0.3233333333333333
       },
       "ood_extreme_unseen_hard_T32": {
+        "node_acc": 1.0,
+        "path_f1": 1.0,
+        "path_exact": 1.0
+      },
+      "ood_extreme_unseen_hard_T64": {
         "node_acc": 1.0,
         "path_f1": 1.0,
         "path_exact": 1.0
@@ -39,34 +61,55 @@
       }
     },
     "101": {
-      "steps": 901,
-      "final_bce": 0.03627,
-      "val_id_T16": {
+      "steps": 1200,
+      "train_time_s": 74.7,
+      "final_bce": 0.056665,
+      "val_id_soft_T16": {
         "node_acc": 1.0,
         "path_f1": 1.0,
         "path_exact": 1.0
       },
-      "ood_depth_T24": {
+      "val_id_hard_T16": {
+        "node_acc": 1.0,
+        "path_f1": 1.0,
+        "path_exact": 1.0
+      },
+      "ood_depth_soft_T24": {
+        "node_acc": 0.8272503908867546,
+        "path_f1": 0.7478646410640933,
+        "path_exact": 0.566
+      },
+      "ood_depth_hard_T24": {
         "node_acc": 1.0,
         "path_f1": 1.0,
         "path_exact": 1.0
       },
       "ood_extreme_unseen_soft_T16": {
-        "node_acc": 0.5795068027210885,
-        "path_f1": 0.18439716312056736,
-        "path_exact": 0.02666666666666667
+        "node_acc": 0.5867346938775511,
+        "path_f1": 0.20223243598161522,
+        "path_exact": 0.0
       },
       "ood_extreme_unseen_soft_T32": {
-        "node_acc": 0.5805272108843538,
-        "path_f1": 0.1879835390946502,
-        "path_exact": 0.03
+        "node_acc": 0.5895408163265307,
+        "path_f1": 0.2114033654631596,
+        "path_exact": 0.0
       },
       "ood_extreme_unseen_soft_T64": {
-        "node_acc": 0.5805272108843538,
-        "path_f1": 0.1879835390946502,
-        "path_exact": 0.03
+        "node_acc": 0.5895408163265307,
+        "path_f1": 0.2114033654631596,
+        "path_exact": 0.0
+      },
+      "ood_extreme_unseen_hard_T16": {
+        "node_acc": 0.9377551020408164,
+        "path_f1": 0.928235294117647,
+        "path_exact": 0.3233333333333333
       },
       "ood_extreme_unseen_hard_T32": {
+        "node_acc": 1.0,
+        "path_f1": 1.0,
+        "path_exact": 1.0
+      },
+      "ood_extreme_unseen_hard_T64": {
         "node_acc": 1.0,
         "path_f1": 1.0,
         "path_exact": 1.0
@@ -77,34 +120,55 @@
       }
     },
     "202": {
-      "steps": 900,
-      "final_bce": 0.036464,
-      "val_id_T16": {
+      "steps": 1200,
+      "train_time_s": 74.6,
+      "final_bce": 0.029049,
+      "val_id_soft_T16": {
         "node_acc": 1.0,
         "path_f1": 1.0,
         "path_exact": 1.0
       },
-      "ood_depth_T24": {
-        "node_acc": 0.6378378378378379,
-        "path_f1": 0.29215052824587445,
-        "path_exact": 0.004
+      "val_id_hard_T16": {
+        "node_acc": 1.0,
+        "path_f1": 1.0,
+        "path_exact": 1.0
+      },
+      "ood_depth_soft_T24": {
+        "node_acc": 0.8373911101183829,
+        "path_f1": 0.7656149388280747,
+        "path_exact": 0.615
+      },
+      "ood_depth_hard_T24": {
+        "node_acc": 1.0,
+        "path_f1": 1.0,
+        "path_exact": 1.0
       },
       "ood_extreme_unseen_soft_T16": {
-        "node_acc": 0.5744897959183674,
-        "path_f1": 0.16711051930758988,
+        "node_acc": 0.5667517006802721,
+        "path_f1": 0.12741907860935092,
         "path_exact": 0.0
       },
       "ood_extreme_unseen_soft_T32": {
-        "node_acc": 0.5744897959183674,
-        "path_f1": 0.16711051930758988,
+        "node_acc": 0.5665816326530613,
+        "path_f1": 0.12677745417166353,
         "path_exact": 0.0
       },
       "ood_extreme_unseen_soft_T64": {
-        "node_acc": 0.5744897959183674,
-        "path_f1": 0.16711051930758988,
+        "node_acc": 0.5665816326530613,
+        "path_f1": 0.12677745417166353,
         "path_exact": 0.0
       },
+      "ood_extreme_unseen_hard_T16": {
+        "node_acc": 0.9377551020408164,
+        "path_f1": 0.928235294117647,
+        "path_exact": 0.3233333333333333
+      },
       "ood_extreme_unseen_hard_T32": {
+        "node_acc": 1.0,
+        "path_f1": 1.0,
+        "path_exact": 1.0
+      },
+      "ood_extreme_unseen_hard_T64": {
         "node_acc": 1.0,
         "path_f1": 1.0,
         "path_exact": 1.0
