@@ -1,0 +1,78 @@
+{
+  "cand1": {
+    "name": "cand1_dyson_energy",
+    "params": 1662254,
+    "train_steps": 4040,
+    "train_epochs": 26,
+    "train_time_s": 90.0,
+    "final_loss": 1.9725,
+    "evals": {
+      "T=16": {
+        "val_id": {
+          "sat_acc": 0.516,
+          "node_acc": 0.43857634902411025,
+          "ep_exact": 0.0,
+          "unk_acc": 0.0
+        },
+        "ood_depth": {
+          "sat_acc": 0.506,
+          "node_acc": 0.4306089838432858,
+          "ep_exact": 0.0,
+          "unk_acc": 0.0
+        },
+        "multi_sol": {
+          "sat_acc": 0.165,
+          "node_acc": 0.0,
+          "ep_exact": 0.0,
+          "unk_acc": 0.0,
+          "multisol_exact": 0.002,
+          "multisol_edge_acc": 0.48762721362744527
+        }
+      },
+      "T=32": {
+        "val_id": {
+          "sat_acc": 0.5225,
+          "node_acc": 0.4352595994387039,
+          "ep_exact": 0.0,
+          "unk_acc": 0.0
+        },
+        "ood_depth": {
+          "sat_acc": 0.505,
+          "node_acc": 0.4322069006332485,
+          "ep_exact": 0.0,
+          "unk_acc": 0.0
+        },
+        "multi_sol": {
+          "sat_acc": 0.158,
+          "node_acc": 0.0,
+          "ep_exact": 0.0,
+          "unk_acc": 0.0,
+          "multisol_exact": 0.002,
+          "multisol_edge_acc": 0.4847384382258602
+        }
+      },
+      "T=64": {
+        "val_id": {
+          "sat_acc": 0.5205,
+          "node_acc": 0.4390866181910958,
+          "ep_exact": 0.0,
+          "unk_acc": 0.0
+        },
+        "ood_depth": {
+          "sat_acc": 0.5035,
+          "node_acc": 0.4358170089364976,
+          "ep_exact": 0.0,
+          "unk_acc": 0.0
+        },
+        "multi_sol": {
+          "sat_acc": 0.164,
+          "node_acc": 0.0,
+          "ep_exact": 0.0,
+          "unk_acc": 0.0,
+          "multisol_exact": 0.002,
+          "multisol_edge_acc": 0.48679162560435746
+        }
+      }
+    }
+  }
+}

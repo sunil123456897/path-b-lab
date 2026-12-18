@@ -1,0 +1,208 @@
+{
+  "ctrl0": {
+    "name": "ctrl0_std_tf4",
+    "params": 1431365,
+    "train_steps": 2878,
+    "train_epochs": 13,
+    "train_time_s": 90.03,
+    "final_loss": 0.2523,
+    "evals": {
+      "default": {
+        "val_id": {
+          "sat_acc": 0.8495,
+          "node_acc": 0.8252573437107708,
+          "ep_exact": 0.3460764587525151,
+          "unk_acc": 0.7273307790549169
+        },
+        "ood_depth": {
+          "sat_acc": 0.512,
+          "node_acc": 0.487919892880014,
+          "ep_exact": 0.0029585798816568047,
+          "unk_acc": 0.44954954954954957
+        },
+        "multi_sol": {
+          "sat_acc": 0.33,
+          "node_acc": 0.40729600493598644,
+          "ep_exact": 0.057,
+          "unk_acc": 0.40729600493598644,
+          "multisol_exact": 0.017,
+          "multisol_edge_acc": 0.5730199968718928
+        }
+      }
+    }
+  },
+  "ctrl1": {
+    "name": "ctrl1_looped_tf",
+    "params": 1469189,
+    "train_steps": 868,
+    "train_epochs": 4,
+    "train_time_s": 90.02,
+    "final_loss": 1.3011,
+    "evals": {
+      "T=6": {
+        "val_id": {
+          "sat_acc": 0.7095,
+          "node_acc": 0.46711021842832035,
+          "ep_exact": 0.006036217303822937,
+          "unk_acc": 0.07088122605363985
+        },
+        "ood_depth": {
+          "sat_acc": 0.5165,
+          "node_acc": 0.39389881818711064,
+          "ep_exact": 0.0,
+          "unk_acc": 0.21081081081081082
+        },
+        "multi_sol": {
+          "sat_acc": 0.059,
+          "node_acc": 0.27672373900971775,
+          "ep_exact": 0.012,
+          "unk_acc": 0.27672373900971775,
+          "multisol_exact": 0.0,
+          "multisol_edge_acc": 0.4960125329177192
+        }
+      },
+      "T=12": {
+        "val_id": {
+          "sat_acc": 0.7,
+          "node_acc": 0.4623399447652523,
+          "ep_exact": 0.005030181086519115,
+          "unk_acc": 0.07343550446998723
+        },
+        "ood_depth": {
+          "sat_acc": 0.5195,
+          "node_acc": 0.400826686848693,
+          "ep_exact": 0.0,
+          "unk_acc": 0.17477477477477477
+        },
+        "multi_sol": {
+          "sat_acc": 0.205,
+          "node_acc": 0.19335184328243096,
+          "ep_exact": 0.018,
+          "unk_acc": 0.19335184328243096,
+          "multisol_exact": 0.0,
+          "multisol_edge_acc": 0.49296086904151964
+        }
+      },
+      "T=18": {
+        "val_id": {
+          "sat_acc": 0.697,
+          "node_acc": 0.4590760733115742,
+          "ep_exact": 0.005030181086519115,
+          "unk_acc": 0.06960408684546615
+        },
+        "ood_depth": {
+          "sat_acc": 0.51,
+          "node_acc": 0.4076381207428538,
+          "ep_exact": 0.0,
+          "unk_acc": 0.1445945945945946
+        },
+        "multi_sol": {
+          "sat_acc": 0.41,
+          "node_acc": 0.15856856393644916,
+          "ep_exact": 0.012,
+          "unk_acc": 0.15856856393644916,
+          "multisol_exact": 0.0,
+          "multisol_edge_acc": 0.49076782758864856
+        }
+      }
+    }
+  },
+  "cand1": {
+    "name": "cand1_dyson_conv5",
+    "params": 1734190,
+    "train_steps": 2348,
+    "train_epochs": 10,
+    "train_time_s": 90.02,
+    "final_loss": 0.3799,
+    "evals": {
+      "T=16": {
+        "val_id": {
+          "sat_acc": 0.92,
+          "node_acc": 0.9909615867436605,
+          "ep_exact": 0.9788732394366197,
+          "unk_acc": 0.9540229885057471
+        },
+        "ood_depth": {
+          "sat_acc": 0.9965,
+          "node_acc": 0.9052220993188567,
+          "ep_exact": 0.6203155818540433,
+          "unk_acc": 0.9698198198198198
+        },
+        "multi_sol": {
+          "sat_acc": 0.999,
+          "node_acc": 0.9892025296930433,
+          "ep_exact": 0.968,
+          "unk_acc": 0.9892025296930433,
+          "multisol_exact": 0.999,
+          "multisol_edge_acc": 0.9998823529411764
+        }
+      },
+      "T=32": {
+        "val_id": {
+          "sat_acc": 0.9195,
+          "node_acc": 0.9904594526738639,
+          "ep_exact": 0.9768611670020121,
+          "unk_acc": 0.9514687100893997
+        },
+        "ood_depth": {
+          "sat_acc": 0.9975,
+          "node_acc": 0.9476043546603016,
+          "ep_exact": 0.7850098619329389,
+          "unk_acc": 0.9702702702702702
+        },
+        "multi_sol": {
+          "sat_acc": 1.0,
+          "node_acc": 0.9901280271479254,
+          "ep_exact": 0.972,
+          "unk_acc": 0.9901280271479254,
+          "multisol_exact": 1.0,
+          "multisol_edge_acc": 1.0
+        }
+      },
+      "T=64": {
+        "val_id": {
+          "sat_acc": 0.9195,
+          "node_acc": 0.9897062515691689,
+          "ep_exact": 0.9758551307847082,
+          "unk_acc": 0.9476372924648787
+        },
+        "ood_depth": {
+          "sat_acc": 0.9975,
+          "node_acc": 0.9806136112243116,
+          "ep_exact": 0.9191321499013807,
+          "unk_acc": 0.9689189189189189
+        },
+        "multi_sol": {
+          "sat_acc": 1.0,
+          "node_acc": 0.9922103964214098,
+          "ep_exact": 0.982,
+          "unk_acc": 0.9922103964214098,
+          "multisol_exact": 1.0,
+          "multisol_edge_acc": 1.0
+        }
+      },
+      "T=128": {
+        "val_id": {
+          "sat_acc": 0.9195,
+          "node_acc": 0.9895807180517198,
+          "ep_exact": 0.9738430583501007,
+          "unk_acc": 0.9469987228607918
+        },
+        "ood_depth": {
+          "sat_acc": 0.998,
+          "node_acc": 0.9906852186062758,
+          "ep_exact": 0.9674556213017751,
+          "unk_acc": 0.972972972972973
+        },
+        "multi_sol": {
+          "sat_acc": 1.0,
+          "node_acc": 0.9934443930279192,
+          "ep_exact": 0.983,
+          "unk_acc": 0.9934443930279192,
+          "multisol_exact": 1.0,
+          "multisol_edge_acc": 1.0
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,252 @@
+{
+  "cand5": {
+    "name": "cand5_opf_energy",
+    "params": 1440430,
+    "train_steps": 2182,
+    "train_epochs": 10,
+    "train_time_s": 90.01,
+    "final_loss": 0.0889,
+    "evals": {
+      "T=16": {
+        "val_id": {
+          "sat_acc": 0.9995,
+          "node_acc": 0.9786593020336429,
+          "ep_exact": 0.9486921529175051,
+          "unk_acc": 0.8933588761174968
+        },
+        "ood_depth": {
+          "sat_acc": 0.9485,
+          "node_acc": 0.8729114513593759,
+          "ep_exact": 0.5650887573964497,
+          "unk_acc": 0.8094594594594594
+        },
+        "multi_sol": {
+          "sat_acc": 0.959,
+          "node_acc": 0.9403825389480179,
+          "ep_exact": 0.823,
+          "unk_acc": 0.9403825389480179,
+          "multisol_exact": 0.966,
+          "multisol_edge_acc": 0.9955929469223587
+        }
+      },
+      "T=32": {
+        "val_id": {
+          "sat_acc": 0.9995,
+          "node_acc": 0.9750188300276174,
+          "ep_exact": 0.9426559356136821,
+          "unk_acc": 0.8748403575989783
+        },
+        "ood_depth": {
+          "sat_acc": 0.9635,
+          "node_acc": 0.916574489142458,
+          "ep_exact": 0.7248520710059172,
+          "unk_acc": 0.7783783783783784
+        },
+        "multi_sol": {
+          "sat_acc": 0.988,
+          "node_acc": 0.9170137282122475,
+          "ep_exact": 0.819,
+          "unk_acc": 0.9170137282122475,
+          "multisol_exact": 0.988,
+          "multisol_edge_acc": 0.9985842793257654
+        }
+      },
+      "T=64": {
+        "val_id": {
+          "sat_acc": 0.9995,
+          "node_acc": 0.9701230228471002,
+          "ep_exact": 0.93158953722334,
+          "unk_acc": 0.8499361430395913
+        },
+        "ood_depth": {
+          "sat_acc": 0.9745,
+          "node_acc": 0.9329917913488968,
+          "ep_exact": 0.8057199211045365,
+          "unk_acc": 0.7346846846846847
+        },
+        "multi_sol": {
+          "sat_acc": 0.996,
+          "node_acc": 0.8961900354774024,
+          "ep_exact": 0.806,
+          "unk_acc": 0.8961900354774024,
+          "multisol_exact": 0.933,
+          "multisol_edge_acc": 0.9842276472409602
+        }
+      },
+      "T=128": {
+        "val_id": {
+          "sat_acc": 0.9995,
+          "node_acc": 0.9674868189806678,
+          "ep_exact": 0.9245472837022133,
+          "unk_acc": 0.8365261813537676
+        },
+        "ood_depth": {
+          "sat_acc": 0.978,
+          "node_acc": 0.941782616289224,
+          "ep_exact": 0.8412228796844181,
+          "unk_acc": 0.718018018018018
+        },
+        "multi_sol": {
+          "sat_acc": 0.999,
+          "node_acc": 0.886703686564862,
+          "ep_exact": 0.807,
+          "unk_acc": 0.886703686564862,
+          "multisol_exact": 0.934,
+          "multisol_edge_acc": 0.9832758461696546
+        }
+      }
+    }
+  },
+  "cand6": {
+    "name": "cand6_goodview_jepa",
+    "params": 2361157,
+    "train_steps": 1542,
+    "train_epochs": 7,
+    "train_time_s": 90.0,
+    "final_loss": 0.9103,
+    "evals": {
+      "T=6": {
+        "val_id": {
+          "sat_acc": 0.835,
+          "node_acc": 0.589254330906352,
+          "ep_exact": 0.06639839034205232,
+          "unk_acc": 0.27011494252873564
+        },
+        "ood_depth": {
+          "sat_acc": 0.4935,
+          "node_acc": 0.3108226116318333,
+          "ep_exact": 0.0,
+          "unk_acc": 0.5684684684684684
+        },
+        "multi_sol": {
+          "sat_acc": 0.466,
+          "node_acc": 0.5827548974240321,
+          "ep_exact": 0.203,
+          "unk_acc": 0.5827548974240321,
+          "multisol_exact": 0.002,
+          "multisol_edge_acc": 0.5149172003392203
+        }
+      },
+      "T=12": {
+        "val_id": {
+          "sat_acc": 0.808,
+          "node_acc": 0.597162942505649,
+          "ep_exact": 0.07243460764587525,
+          "unk_acc": 0.14878671775223498
+        },
+        "ood_depth": {
+          "sat_acc": 0.4885,
+          "node_acc": 0.39535425277988007,
+          "ep_exact": 0.0,
+          "unk_acc": 0.3207207207207207
+        },
+        "multi_sol": {
+          "sat_acc": 0.283,
+          "node_acc": 0.3073422798087305,
+          "ep_exact": 0.013,
+          "unk_acc": 0.3073422798087305,
+          "multisol_exact": 0.002,
+          "multisol_edge_acc": 0.5123404628352383
+        }
+      },
+      "T=18": {
+        "val_id": {
+          "sat_acc": 0.7975,
+          "node_acc": 0.594777805674115,
+          "ep_exact": 0.07142857142857142,
+          "unk_acc": 0.09961685823754789
+        },
+        "ood_depth": {
+          "sat_acc": 0.5015,
+          "node_acc": 0.43261337835477676,
+          "ep_exact": 0.0,
+          "unk_acc": 0.23873873873873874
+        },
+        "multi_sol": {
+          "sat_acc": 0.211,
+          "node_acc": 0.14376060465833718,
+          "ep_exact": 0.001,
+          "unk_acc": 0.14376060465833718,
+          "multisol_exact": 0.003,
+          "multisol_edge_acc": 0.503055112934022
+        }
+      }
+    }
+  },
+  "cand7": {
+    "name": "cand7_energy_nca",
+    "params": 1474182,
+    "train_steps": 607,
+    "train_epochs": 3,
+    "train_time_s": 90.12,
+    "final_loss": 1.6808,
+    "evals": {
+      "T=24": {
+        "val_id": {
+          "sat_acc": 0.497,
+          "node_acc": 0.4068541300527241,
+          "ep_exact": 0.007042253521126761,
+          "unk_acc": 0.0
+        },
+        "ood_depth": {
+          "sat_acc": 0.507,
+          "node_acc": 0.43482563893578624,
+          "ep_exact": 0.0,
+          "unk_acc": 0.0
+        },
+        "multi_sol": {
+          "sat_acc": 1.0,
+          "node_acc": 0.0,
+          "ep_exact": 0.0,
+          "unk_acc": 0.0,
+          "multisol_exact": 0.001,
+          "multisol_edge_acc": 0.4916618105106105
+        }
+      },
+      "T=48": {
+        "val_id": {
+          "sat_acc": 0.497,
+          "node_acc": 0.40672859653527493,
+          "ep_exact": 0.007042253521126761,
+          "unk_acc": 0.0
+        },
+        "ood_depth": {
+          "sat_acc": 0.507,
+          "node_acc": 0.43482563893578624,
+          "ep_exact": 0.0,
+          "unk_acc": 0.0
+        },
+        "multi_sol": {
+          "sat_acc": 1.0,
+          "node_acc": 0.0,
+          "ep_exact": 0.0,
+          "unk_acc": 0.0,
+          "multisol_exact": 0.001,
+          "multisol_edge_acc": 0.4915182318670318
+        }
+      },
+      "T=96": {
+        "val_id": {
+          "sat_acc": 0.497,
+          "node_acc": 0.40672859653527493,
+          "ep_exact": 0.007042253521126761,
+          "unk_acc": 0.0
+        },
+        "ood_depth": {
+          "sat_acc": 0.507,
+          "node_acc": 0.43482563893578624,
+          "ep_exact": 0.0,
+          "unk_acc": 0.0
+        },
+        "multi_sol": {
+          "sat_acc": 1.0,
+          "node_acc": 0.0,
+          "ep_exact": 0.0,
+          "unk_acc": 0.0,
+          "multisol_exact": 0.001,
+          "multisol_edge_acc": 0.4918325175813176
+        }
+      }
+    }
+  }
+}

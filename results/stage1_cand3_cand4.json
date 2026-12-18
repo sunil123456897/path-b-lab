@@ -1,0 +1,154 @@
+{
+  "cand3": {
+    "name": "cand3_looped_flow",
+    "params": 2578021,
+    "train_steps": 2445,
+    "train_epochs": 11,
+    "train_time_s": 90.02,
+    "final_loss": 0.5031,
+    "evals": {
+      "T=8": {
+        "val_id": {
+          "sat_acc": 0.5585,
+          "node_acc": 0.3669344715038915,
+          "ep_exact": 0.005030181086519115,
+          "unk_acc": 0.35759897828863346
+        },
+        "ood_depth": {
+          "sat_acc": 0.4995,
+          "node_acc": 0.3098329161087501,
+          "ep_exact": 0.0,
+          "unk_acc": 0.39054054054054055
+        },
+        "multi_sol": {
+          "sat_acc": 0.161,
+          "node_acc": 0.39441616535554525,
+          "ep_exact": 0.0,
+          "unk_acc": 0.39441616535554525,
+          "multisol_exact": 0.0,
+          "multisol_edge_acc": 0.4967864093637704
+        }
+      },
+      "T=16": {
+        "val_id": {
+          "sat_acc": 0.55,
+          "node_acc": 0.41526487572181775,
+          "ep_exact": 0.005030181086519115,
+          "unk_acc": 0.15070242656449553
+        },
+        "ood_depth": {
+          "sat_acc": 0.501,
+          "node_acc": 0.3661291261570705,
+          "ep_exact": 0.0,
+          "unk_acc": 0.22342342342342342
+        },
+        "multi_sol": {
+          "sat_acc": 0.108,
+          "node_acc": 0.22535863026376676,
+          "ep_exact": 0.0,
+          "unk_acc": 0.22535863026376676,
+          "multisol_exact": 0.002,
+          "multisol_edge_acc": 0.49903111867922245
+        }
+      },
+      "T=32": {
+        "val_id": {
+          "sat_acc": 0.5245,
+          "node_acc": 0.4269394928445895,
+          "ep_exact": 0.005030181086519115,
+          "unk_acc": 0.1781609195402299
+        },
+        "ood_depth": {
+          "sat_acc": 0.4905,
+          "node_acc": 0.3768993421435641,
+          "ep_exact": 0.0,
+          "unk_acc": 0.20045045045045046
+        },
+        "multi_sol": {
+          "sat_acc": 0.039,
+          "node_acc": 0.2349221039642141,
+          "ep_exact": 0.0,
+          "unk_acc": 0.2349221039642141,
+          "multisol_exact": 0.0,
+          "multisol_edge_acc": 0.5022285629231448
+        }
+      }
+    }
+  },
+  "cand4": {
+    "name": "cand4_fastweight_unifier",
+    "params": 2397225,
+    "train_steps": 229,
+    "train_epochs": 1,
+    "train_time_s": 90.16,
+    "final_loss": 1.5322,
+    "evals": {
+      "T=6": {
+        "val_id": {
+          "sat_acc": 0.5075,
+          "node_acc": 0.49435099171478786,
+          "ep_exact": 0.005030181086519115,
+          "unk_acc": 0.0
+        },
+        "ood_depth": {
+          "sat_acc": 0.492,
+          "node_acc": 0.47150259067357514,
+          "ep_exact": 0.0,
+          "unk_acc": 0.0
+        },
+        "multi_sol": {
+          "sat_acc": 0.002,
+          "node_acc": 0.00023137436372049977,
+          "ep_exact": 0.0,
+          "unk_acc": 0.00023137436372049977,
+          "multisol_exact": 0.001,
+          "multisol_edge_acc": 0.5011659165310097
+        }
+      },
+      "T=12": {
+        "val_id": {
+          "sat_acc": 0.508,
+          "node_acc": 0.4947275922671353,
+          "ep_exact": 0.0030181086519114686,
+          "unk_acc": 0.0
+        },
+        "ood_depth": {
+          "sat_acc": 0.493,
+          "node_acc": 0.47749898119578504,
+          "ep_exact": 0.0,
+          "unk_acc": 0.0
+        },
+        "multi_sol": {
+          "sat_acc": 0.0,
+          "node_acc": 0.0,
+          "ep_exact": 0.0,
+          "unk_acc": 0.0,
+          "multisol_exact": 0.0,
+          "multisol_edge_acc": 0.495283558757204
+        }
+      },
+      "T=24": {
+        "val_id": {
+          "sat_acc": 0.503,
+          "node_acc": 0.4763996987195581,
+          "ep_exact": 0.0,
+          "unk_acc": 0.0
+        },
+        "ood_depth": {
+          "sat_acc": 0.493,
+          "node_acc": 0.46771846073237466,
+          "ep_exact": 0.0,
+          "unk_acc": 0.0
+        },
+        "multi_sol": {
+          "sat_acc": 0.0,
+          "node_acc": 0.0,
+          "ep_exact": 0.0,
+          "unk_acc": 0.0,
+          "multisol_exact": 0.0,
+          "multisol_edge_acc": 0.4982325552543439
+        }
+      }
+    }
+  }
+}
