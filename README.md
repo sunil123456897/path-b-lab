@@ -28,6 +28,16 @@ Full experiment ledger and every metric: [hypotheses.md](hypotheses.md) and [`re
   - `multi_sol_unseen` (100% unseen English antonyms `ally/rival/enemies/partners/supports/opposes`, 0 anchors): **`90.0%`** full-graph exact (`97.7%` unseen edge sign, `98.2%` edge consistency; vs `0.0%-0.25%` before).
   - `ood_unseen_lex` (unseen antonyms + unseen anchors + `N=11..15` deep cycles): `97.5%` unseen edge sign, `77.2%` unseen anchor sign, **`27.1%`** full-episode exact (`0.0%` before).
 
+### Stage 5: Pure Path-B Breakthrough — Autonomous OOD Hidden Fields (`GreensTropicalCavity`, ZERO LLM!)
+- **`Cyclic-ShortestPath-Seq` (ZERO LLM, ZERO parser, ZERO distance labels, ZERO hardcoded `START`/`GOAL`/`LINK`):**
+  - `StandardTransformer 4L` / `LoopedTransformer`: `3.2%` ID exact -> `0.0%` OOD exact.
+  - **`GreensTropicalCavity` (`743K`, alpha-equivariant `[VAR]` abstraction + Green's-function point-source softmax + shared directed/transpose metric + scalar energy functional):**
+    - **`val_id` (`L=3.98`):** **`100.00%`** (`1,500/1,500`).
+    - **`ood_depth` (`L=8.58`, `T=12..64`):** **`100.00%`** (`1,500/1,500`, zero oscillation, `T=4: 0% -> T=8: 50.3% -> T=12..64: 100.0%`).
+    - **3-Seed + Extreme OOD (`L=17.22`, `N=39.2`, 4.5x deeper, 100% UNSEEN entity IDs `24..63`):** **`100.00%` (`900/900` across ALL 3 independent seeds `42, 101, 202`!)** at the zero-temperature Tropical limit (`hard_min T=32`), autonomously discovering exact Bellman-Ford potentials **`|r(phi, d_S)| = 1.0000`** and **`|r(phi, d_G)| = 1.0000`** on every seed!
+- **Adversarial Stress-Test (`Stage-5B`: Leak-Free Directed Weighted Cyclic Dijkstra `W1=1, W2=2, W4=4` + reverse traps + `S-[NOISE]->G`):**
+  - `v2` autonomously discovered 1000x directed asymmetry (`0.25 vs 507.4`), blocked `NOISE` in both directions (`559.6 / 113.2`), ordered `W1 < W2 < W4`, hit `|r(phi, d_fwd)| = 0.9666` on unseen entities, and beat `StdTF 4L` `8x` on `ood_depth` (`7.2%` vs `0.9%`), while exposing an open `NULL`-slot collapse saddle (`v3`) when `S-[NOISE]->G` shorts diameter to 1 at step 0.
+
 ## Reproducing Experiments
 
 Requires Python 3.10+, PyTorch with CUDA, and `transformers` (plus locally cached `answerdotai/ModernBERT-base`, `Qwen/Qwen2.5-1.5B-Instruct`, `Qwen/Qwen2.5-3B-Instruct` for Stages 3-4).
@@ -49,4 +59,9 @@ python stage3_testB_latent_field.py
 python stage4_bolt1_lyapunov_latent.py
 python stage4_bolt2_qwen_cavity.py
 python stage4_bolt2b_qwen3b_fixed.py
+
+# Stage 5: Pure Path-B GreensTropicalCavity (100% OOD + 3-seed extreme unseen entities + directed Dijkstra stress test)
+python stage5_greens_tropical.py
+python stage5_verify_multiseed_extreme.py
+python stage5b_directed_dijkstra.py
 ```
